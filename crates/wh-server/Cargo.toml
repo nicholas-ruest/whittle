@@ -8,5 +8,6 @@ description = "Whittle: loopback HTTP host"
 workspace = true
 [dependencies]
 serde_json.workspace = true
+serde.workspace = true
 wh-api = { path = "../wh-api", version = "0.1.0" }
 tiny_http = "0.12"

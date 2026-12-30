@@ -13,4 +13,5 @@ wh-signature = { path = "../wh-signature", version = "0.1.0" }
 wh-oracle = { path = "../wh-oracle", version = "0.1.0" }
 wh-engine = { path = "../wh-engine", version = "0.1.0" }
 wh-strategy = { path = "../wh-strategy", version = "0.1.0" }
+wh-bundle = { path = "../wh-bundle", version = "0.1.0" }
 wh-rustc = { path = "../wh-rustc", version = "0.1.0" }
