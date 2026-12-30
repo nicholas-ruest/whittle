@@ -104,4 +104,8 @@ Nothing is uploaded. The server listens on 127.0.0.1, checks the Host header and
 
 `python3 scripts/gates.py` is the authoritative list. On the final source it reports 8 passed and 5 failed: 18 of 20 substantive crates, 1 of 10 bounded contexts with a real domain event, 2 of 3 enterprise organisations, 0 of 3 Ruvnet projects, and no replicated same-week method with novelty evidence.
 
+The Ruvnet gap was checked against the build ledger: `midstreamer-temporal-compare`, `sublinear` and RuVector are inside the 10-success cooldown. `rvm-witness` is eligible, but its chain uses a 64-bit FNV hash, weaker than the SHA-256 trace already here, so adding it would be token use.
+
+Because of these gates no hosted demo is published. Browser traces of the local production build are in [`evidence/browser-traces/`](evidence/browser-traces/).
+
 MIT © 2026 Nicholas Ruest
