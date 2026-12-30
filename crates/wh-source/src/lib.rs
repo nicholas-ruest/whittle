@@ -17,7 +17,10 @@ pub struct Span {
 impl Span {
     /// `end` is clamped so it never precedes `start`.
     pub fn new(start: usize, end: usize) -> Self {
-        Self { start, end: end.max(start) }
+        Self {
+            start,
+            end: end.max(start),
+        }
     }
     /// True when the ranges share a byte.
     pub fn overlaps(self, o: Span) -> bool {
@@ -66,7 +69,10 @@ pub fn admit(text: &str) -> Result<(), SourceError> {
 
 /// Lower-case hex SHA-256.
 pub fn digest(text: &str) -> String {
-    Sha256::digest(text.as_bytes()).iter().map(|b| format!("{b:02x}")).collect()
+    Sha256::digest(text.as_bytes())
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
 }
 
 #[cfg(test)]
@@ -75,7 +81,10 @@ mod tests {
     #[test]
     fn bounds_are_enforced() {
         assert_eq!(admit("  \n"), Err(SourceError::Empty));
-        assert_eq!(admit(&"a".repeat(MAX_SOURCE_BYTES + 1)), Err(SourceError::TooLarge));
+        assert_eq!(
+            admit(&"a".repeat(MAX_SOURCE_BYTES + 1)),
+            Err(SourceError::TooLarge)
+        );
         assert_eq!(admit("a\0"), Err(SourceError::Binary));
         assert!(admit("fn main() {}").is_ok());
     }

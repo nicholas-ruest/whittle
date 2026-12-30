@@ -14,19 +14,30 @@ pub struct Pass {
 
 /// Comment removal.
 pub fn comments(spans: &[Span]) -> Pass {
-    Pass { name: "comments", edits: spans.iter().copied().map(Edit::delete).collect() }
+    Pass {
+        name: "comments",
+        edits: spans.iter().copied().map(Edit::delete).collect(),
+    }
 }
 
 /// Deletion of units of one kind at one depth, highest rank first.
 pub fn delete_units(units: &[Unit], kind: UnitKind, depth: usize, rank: &[u32]) -> Pass {
-    let mut picked: Vec<(u32, Span)> = units.iter().enumerate().filter(|(_, u)| u.kind == kind && u.depth == depth).map(|(i, u)| (rank.get(i).copied().unwrap_or(0), u.span)).collect();
+    let mut picked: Vec<(u32, Span)> = units
+        .iter()
+        .enumerate()
+        .filter(|(_, u)| u.kind == kind && u.depth == depth)
+        .map(|(i, u)| (rank.get(i).copied().unwrap_or(0), u.span))
+        .collect();
     picked.sort_by_key(|p| std::cmp::Reverse(p.0));
     let name = match kind {
         UnitKind::Item => "items",
         UnitKind::Member => "members",
         UnitKind::Statement => "statements",
     };
-    Pass { name, edits: picked.into_iter().map(|p| Edit::delete(p.1)).collect() }
+    Pass {
+        name,
+        edits: picked.into_iter().map(|p| Edit::delete(p.1)).collect(),
+    }
 }
 
 /// Replaces function bodies with `loop {}`, which fits any return type.
@@ -34,10 +45,19 @@ pub fn hollow_bodies(text: &str, units: &[Unit]) -> Pass {
     let edits = units
         .iter()
         .filter_map(|u| u.body)
-        .filter(|b| text.get(b.start..b.end).is_some_and(|t| !t.trim().is_empty() && t.trim() != "loop {}"))
-        .map(|span| Edit { span, with: " loop {} ".to_string() })
+        .filter(|b| {
+            text.get(b.start..b.end)
+                .is_some_and(|t| !t.trim().is_empty() && t.trim() != "loop {}")
+        })
+        .map(|span| Edit {
+            span,
+            with: " loop {} ".to_string(),
+        })
         .collect();
-    Pass { name: "hollow-bodies", edits }
+    Pass {
+        name: "hollow-bodies",
+        edits,
+    }
 }
 
 #[cfg(test)]

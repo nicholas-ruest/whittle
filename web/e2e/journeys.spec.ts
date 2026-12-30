@@ -80,3 +80,10 @@ test("no automatic accessibility violations; keyboard reaches history", async ({
   await page.keyboard.press("Enter");
   await expect(page.locator("#code-title")).toContainText("Original");
 });
+
+test("360px wide shows a wrapped diff without sideways scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open(page);
+  await expect(page.locator('#code[data-mode="diff"] .line.anchor')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});

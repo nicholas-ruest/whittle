@@ -13,8 +13,17 @@ pub const UNREACHED: u32 = u32::MAX;
 /// so it over-approximates; that only affects ordering, never correctness.
 pub fn distances(text: &str, units: &[Unit], anchors: &[Span]) -> Vec<u32> {
     let tops = top_items(units);
-    let dist = spread(text, &tops, |_, u| anchors.iter().any(|a| u.span.overlaps(*a)));
-    units.iter().map(|u| tops.iter().position(|t| t.span.contains(u.span)).map_or(UNREACHED, |i| dist[i])).collect()
+    let dist = spread(text, &tops, |_, u| {
+        anchors.iter().any(|a| u.span.overlaps(*a))
+    });
+    units
+        .iter()
+        .map(|u| {
+            tops.iter()
+                .position(|t| t.span.contains(u.span))
+                .map_or(UNREACHED, |i| dist[i])
+        })
+        .collect()
 }
 
 /// Trace-guided nomination, adapted from arXiv 2612.45127: independent signals
@@ -22,28 +31,52 @@ pub fn distances(text: &str, units: &[Unit], anchors: &[Span]) -> Vec<u32> {
 /// and the rest are returned for one bulk deletion. Signals: (1) items the
 /// primary or secondary spans touch, (2) items declaring a name the message
 /// quotes. Empty when nothing is nominated.
-pub fn outside_neighbourhood(text: &str, units: &[Unit], spans: &[Span], names: &[String], hops: u32) -> Vec<Span> {
+pub fn outside_neighbourhood(
+    text: &str,
+    units: &[Unit],
+    spans: &[Span],
+    names: &[String],
+    hops: u32,
+) -> Vec<Span> {
     let tops = top_items(units);
-    let dist = spread(text, &tops, |_, u| spans.iter().any(|a| u.span.overlaps(*a)) || u.name.as_ref().is_some_and(|n| names.contains(n)));
+    let dist = spread(text, &tops, |_, u| {
+        spans.iter().any(|a| u.span.overlaps(*a))
+            || u.name.as_ref().is_some_and(|n| names.contains(n))
+    });
     if !dist.contains(&0) {
         return Vec::new();
     }
-    tops.iter().zip(dist).filter(|(_, d)| *d > hops).map(|(u, _)| u.span).collect()
+    tops.iter()
+        .zip(dist)
+        .filter(|(_, d)| *d > hops)
+        .map(|(u, _)| u.span)
+        .collect()
 }
 
 fn top_items(units: &[Unit]) -> Vec<&Unit> {
-    units.iter().filter(|u| u.depth == 0 && u.kind == UnitKind::Item).collect()
+    units
+        .iter()
+        .filter(|u| u.depth == 0 && u.kind == UnitKind::Item)
+        .collect()
 }
 
 fn spread(text: &str, tops: &[&Unit], seed: impl Fn(usize, &Unit) -> bool) -> Vec<u32> {
     let tokens = lex(text).unwrap_or_default();
-    let words = |span: Span| -> BTreeSet<&str> { tokens.iter().filter(|t| t.kind == Kind::Ident && span.contains(t.span)).map(|t| &text[t.span.start..t.span.end]).collect() };
+    let words = |span: Span| -> BTreeSet<&str> {
+        tokens
+            .iter()
+            .filter(|t| t.kind == Kind::Ident && span.contains(t.span))
+            .map(|t| &text[t.span.start..t.span.end])
+            .collect()
+    };
     let mut owner: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
     for (i, u) in tops.iter().enumerate() {
         if let Some(n) = &u.name {
             owner.entry(n.as_str()).or_default().push(i);
         } else {
-            let header = text[u.span.start..u.span.end].find('{').map_or(u.span.end, |p| u.span.start + p);
+            let header = text[u.span.start..u.span.end]
+                .find('{')
+                .map_or(u.span.end, |p| u.span.start + p);
             for w in words(Span::new(u.span.start, header)) {
                 if !matches!(w, "impl" | "for" | "use" | "where" | "dyn" | "std") {
                     owner.entry(w).or_default().push(i);
@@ -90,7 +123,12 @@ mod tests {
         let u = wh_tree::units(src).unwrap();
         let at = src.find("bad").unwrap();
         let d = distances(src, &u, &[Span::new(at, at + 3)]);
-        let top: Vec<u32> = u.iter().zip(&d).filter(|(u, _)| u.depth == 0).map(|(_, d)| *d).collect();
+        let top: Vec<u32> = u
+            .iter()
+            .zip(&d)
+            .filter(|(u, _)| u.depth == 0)
+            .map(|(_, d)| *d)
+            .collect();
         assert_eq!(top, vec![1, 0, UNREACHED]);
     }
     #[test]
@@ -98,7 +136,9 @@ mod tests {
         let src = "struct A;\nfn use_a(_: A) { bad(); }\nfn lonely() {}\nfn quoted() {}\n";
         let u = wh_tree::units(src).unwrap();
         let at = src.find("bad").unwrap();
-        let cut = |names: &[String], hops| outside_neighbourhood(src, &u, &[Span::new(at, at + 3)], names, hops).len();
+        let cut = |names: &[String], hops| {
+            outside_neighbourhood(src, &u, &[Span::new(at, at + 3)], names, hops).len()
+        };
         assert_eq!(cut(&[], 1), 2);
         assert_eq!(cut(&["quoted".to_string()], 1), 1);
         assert_eq!(cut(&[], 0), 3);

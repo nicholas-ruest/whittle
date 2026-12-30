@@ -39,7 +39,11 @@ pub struct Budgeted<O> {
 impl<O: Oracle> Budgeted<O> {
     /// At most `limit` checks.
     pub fn new(inner: O, limit: usize) -> Self {
-        Self { inner, limit, used: 0 }
+        Self {
+            inner,
+            limit,
+            used: 0,
+        }
     }
     /// Checks performed.
     pub fn used(&self) -> usize {

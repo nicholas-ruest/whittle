@@ -14,7 +14,8 @@ for d in sorted((root / "crates").iterdir()):
     src = "".join(f.read_text() for f in d.glob("src/**/*.rs"))
     if d.name != "wh-bench" and "#[test]" in src:
         crates.append(d.name)
-gate("production crates with tests >= 20", len(crates) >= 20, f"{len(crates)} (substance needs review)")
+thin = [c for c in read("docs/crate-review.json")["thin_splits"] if c in crates]
+gate("substantive production crates >= 20", len(crates) - len(thin) >= 20, f"{len(crates) - len(thin)} ({len(thin)} of {len(crates)} judged thin by independent review)")
 
 adrs = [p for p in (root / "docs/adr").glob("[0-9]*.md")
         if all(h in p.read_text() for h in ("## Context", "## Alternatives", "## Decision", "## Consequences", "## Validation"))]
@@ -34,6 +35,15 @@ for kind in ("enterprise", "ruvnet"):
     projects = {i["project"] for i in good}
     n = len(orgs) if kind == "enterprise" else len(projects)
     gate(f"{kind} integrations >= 3", n >= 3, str(n))
+
+import hashlib
+digest = hashlib.sha256()
+for f in sorted(root.glob("crates/*/src/**/*.rs")):
+    digest.update(f.relative_to(root).as_posix().encode() + f.read_bytes())
+if "--source-digest" in sys.argv:
+    print(digest.hexdigest()); sys.exit(0)
+stamp = root / "evidence/source.sha256"
+gate("benchmark evidence matches current source", stamp.exists() and stamp.read_text().strip() == digest.hexdigest(), "evidence/source.sha256")
 
 held = read("evidence/bench-held-out.json")
 gate("held-out reduction threshold", held["primary"]["met"], f'{held["primary"]["anchored_smaller_than_lines_pct"]:.1f}% smaller than line baseline')

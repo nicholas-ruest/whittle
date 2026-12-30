@@ -10,7 +10,10 @@ use wh_api::{ReduceRequest, Service};
 const MAX_BODY: u64 = 9 * 1024 * 1024;
 
 fn header<'r>(r: &'r Request, name: &'static str) -> &'r str {
-    r.headers().iter().find(|h| h.field.equiv(name)).map_or("", |h| h.value.as_str())
+    r.headers()
+        .iter()
+        .find(|h| h.field.equiv(name))
+        .map_or("", |h| h.value.as_str())
 }
 
 fn content_type(path: &str) -> &'static str {
@@ -26,7 +29,11 @@ fn content_type(path: &str) -> &'static str {
 
 fn reply(r: Request, code: u16, kind: &str, body: Vec<u8>) {
     let mut res = Response::from_data(body).with_status_code(code);
-    for (k, v) in [("Content-Type", kind), ("X-Content-Type-Options", "nosniff"), ("X-Frame-Options", "DENY")] {
+    for (k, v) in [
+        ("Content-Type", kind),
+        ("X-Content-Type-Options", "nosniff"),
+        ("X-Frame-Options", "DENY"),
+    ] {
         if let Ok(h) = Header::from_bytes(k, v) {
             res.add_header(h);
         }
@@ -35,7 +42,12 @@ fn reply(r: Request, code: u16, kind: &str, body: Vec<u8>) {
 }
 
 fn json<T: serde::Serialize>(r: Request, code: u16, v: &T) {
-    reply(r, code, "application/json", serde_json::to_vec(v).unwrap_or_default());
+    reply(
+        r,
+        code,
+        "application/json",
+        serde_json::to_vec(v).unwrap_or_default(),
+    );
 }
 
 fn fail(r: Request, code: u16, message: &str) {
@@ -46,7 +58,12 @@ fn fail(r: Request, code: u16, message: &str) {
 fn asset_name(url: &str) -> Option<&str> {
     let p = url.split('?').next()?.strip_prefix('/')?;
     let p = if p.is_empty() { "index.html" } else { p };
-    let plain = p.split('/').all(|s| !s.is_empty() && !s.starts_with('.') && s.bytes().all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c)));
+    let plain = p.split('/').all(|s| {
+        !s.is_empty()
+            && !s.starts_with('.')
+            && s.bytes()
+                .all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c))
+    });
     plain.then_some(p)
 }
 
@@ -57,9 +74,13 @@ fn asset(root: &Dir, url: &str) -> Option<(String, Vec<u8>)> {
     root.read(name).ok().map(|bytes| (name.to_string(), bytes))
 }
 
+fn local_host(host: &str, port: u16) -> bool {
+    host == format!("127.0.0.1:{port}") || host == format!("localhost:{port}")
+}
+
 fn handle(svc: &Service, root: &Dir, port: u16, mut r: Request) {
     let host = header(&r, "Host");
-    if host != format!("127.0.0.1:{port}") && host != format!("localhost:{port}") {
+    if !local_host(host, port) {
         return fail(r, 403, "unexpected Host header");
     }
     let url = r.url().to_string();
@@ -70,13 +91,20 @@ fn handle(svc: &Service, root: &Dir, port: u16, mut r: Request) {
                 return fail(r, 415, "send application/json");
             }
             let mut body = String::new();
-            if r.as_reader().take(MAX_BODY + 1).read_to_string(&mut body).is_err() || body.len() as u64 > MAX_BODY {
+            if r.as_reader()
+                .take(MAX_BODY + 1)
+                .read_to_string(&mut body)
+                .is_err()
+                || body.len() as u64 > MAX_BODY
+            {
                 return fail(r, 413, "request is too large or not UTF-8");
             }
             let result = if url == "/api/import" {
                 svc.import(&body)
             } else {
-                serde_json::from_str::<ReduceRequest>(&body).map_err(|e| format!("bad request: {e}")).and_then(|q| svc.reduce(&q))
+                serde_json::from_str::<ReduceRequest>(&body)
+                    .map_err(|e| format!("bad request: {e}"))
+                    .and_then(|q| svc.reduce(&q))
             };
             match result {
                 Ok(bundle) => json(r, 200, &bundle),
@@ -93,12 +121,23 @@ fn handle(svc: &Service, root: &Dir, port: u16, mut r: Request) {
 
 fn main() -> Result<(), String> {
     let env = |k: &str, d: &str| std::env::var(k).unwrap_or_else(|_| d.to_string());
-    let port: u16 = env("WHITTLE_PORT", "4173").parse().map_err(|_| "WHITTLE_PORT must be a port number")?;
+    let port: u16 = env("WHITTLE_PORT", "4173")
+        .parse()
+        .map_err(|_| "WHITTLE_PORT must be a port number")?;
     let web = env("WHITTLE_WEB", "web/dist");
-    let root = Arc::new(Dir::open_ambient_dir(&web, ambient_authority()).map_err(|e| format!("cannot open web root {web}: {e}; build the web app first"))?);
-    let svc = Arc::new(Service::open(Path::new(&env("WHITTLE_STATE", ".whittle/workspace.json")))?);
+    let root = Arc::new(
+        Dir::open_ambient_dir(&web, ambient_authority())
+            .map_err(|e| format!("cannot open web root {web}: {e}; build the web app first"))?,
+    );
+    let svc = Arc::new(Service::open(Path::new(&env(
+        "WHITTLE_STATE",
+        ".whittle/workspace.json",
+    )))?);
     let server = Arc::new(Server::http(("127.0.0.1", port)).map_err(|e| e.to_string())?);
-    println!("Whittle listening on http://127.0.0.1:{port} with {}", svc.toolchain());
+    println!(
+        "Whittle listening on http://127.0.0.1:{port} with {}",
+        svc.toolchain()
+    );
     // Several workers so the page stays served while one reduces.
     let workers: Vec<_> = (0..4)
         .map(|_| {
@@ -122,10 +161,23 @@ mod tests {
     #[test]
     fn traversal_and_dotfiles_are_refused() {
         assert_eq!(asset_name("/"), Some("index.html"));
-        for bad in ["/../etc/passwd", "/a/../../x", "/.env", "//etc/hosts", "/%2e%2e/x"] {
+        for bad in [
+            "/../etc/passwd",
+            "/a/../../x",
+            "/.env",
+            "//etc/hosts",
+            "/%2e%2e/x",
+        ] {
             assert_eq!(asset_name(bad), None, "{bad}");
         }
         assert_eq!(content_type("a.wasm"), "application/wasm");
+    }
+    #[test]
+    fn only_loopback_host_names_are_accepted() {
+        assert!(local_host("localhost:8", 8) && local_host("127.0.0.1:8", 8));
+        assert!(
+            !local_host("evil.example:8", 8) && !local_host("localhost:9", 8) && !local_host("", 8)
+        );
     }
     #[cfg(unix)]
     #[test]

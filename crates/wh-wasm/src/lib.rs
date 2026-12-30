@@ -36,15 +36,34 @@ pub struct Row {
 pub fn diff(a: &str, b: &str) -> Vec<Row> {
     let x: Vec<&str> = a.lines().collect();
     let y: Vec<&str> = b.lines().collect();
-    let row = |before: Option<usize>, after: Option<usize>, mark, text: &str| Row { before, after, mark, text: text.into(), anchor: false };
+    let row = |before: Option<usize>, after: Option<usize>, mark, text: &str| Row {
+        before,
+        after,
+        mark,
+        text: text.into(),
+        anchor: false,
+    };
     if x.len().saturating_mul(y.len()) > 4_000_000 {
-        return x.iter().enumerate().map(|(i, l)| row(Some(i + 1), None, Mark::Removed, l)).chain(y.iter().enumerate().map(|(j, l)| row(None, Some(j + 1), Mark::Added, l))).collect();
+        return x
+            .iter()
+            .enumerate()
+            .map(|(i, l)| row(Some(i + 1), None, Mark::Removed, l))
+            .chain(
+                y.iter()
+                    .enumerate()
+                    .map(|(j, l)| row(None, Some(j + 1), Mark::Added, l)),
+            )
+            .collect();
     }
     let w = y.len() + 1;
     let mut t = vec![0u32; (x.len() + 1) * w];
     for i in (0..x.len()).rev() {
         for j in (0..y.len()).rev() {
-            t[i * w + j] = if x[i] == y[j] { t[(i + 1) * w + j + 1] + 1 } else { t[(i + 1) * w + j].max(t[i * w + j + 1]) };
+            t[i * w + j] = if x[i] == y[j] {
+                t[(i + 1) * w + j + 1] + 1
+            } else {
+                t[(i + 1) * w + j].max(t[i * w + j + 1])
+            };
         }
     }
     let (mut i, mut j, mut out) = (0, 0, Vec::new());
@@ -105,26 +124,40 @@ fn summary_of(b: &Bundle) -> Summary {
         policy: format!("{:?}", r.signature.strictness),
         checks: r.checks,
         exhausted: r.exhausted,
-        steps: r.journal.steps().iter().map(|s| StepView { pass: s.pass.clone(), checks: s.checks, bytes: s.source.len(), lines: s.source.lines().count() }).collect(),
+        steps: r
+            .journal
+            .steps()
+            .iter()
+            .map(|s| StepView {
+                pass: s.pass.clone(),
+                checks: s.checks,
+                bytes: s.source.len(),
+                lines: s.source.lines().count(),
+            })
+            .collect(),
         issue: b.issue(),
         script: b.script(),
     }
 }
 
 fn view_of(b: &Bundle, step: usize) -> Result<View, String> {
-    let s = b.reduction.journal.steps().get(step).ok_or("no such step")?;
+    let s = b
+        .reduction
+        .journal
+        .steps()
+        .get(step)
+        .ok_or("no such step")?;
     let mut rows = diff(b.reduction.original(), &s.source);
-    let anchor = &b.reduction.signature.anchor;
-    // Mark the last surviving line that contains the start of the anchor text.
-    if let Some(head) = anchor.split_whitespace().next() {
-        let squash = |t: &str| t.split_whitespace().collect::<Vec<_>>().join(" ");
-        let found = rows.iter().rposition(|r| r.mark != Mark::Removed && squash(&r.text).contains(anchor.as_str())).or_else(|| rows.iter().rposition(|r| r.mark != Mark::Removed && r.text.contains(head)));
-        if let Some(i) = found {
-            rows[i].anchor = true;
-        }
+    // The compiler's own line for this step, not a text search.
+    if let Some(row) = rows.iter_mut().find(|r| r.after == Some(s.line)) {
+        row.anchor = true;
     }
     let removed_lines = rows.iter().filter(|r| r.mark == Mark::Removed).count();
-    Ok(View { bytes: s.source.len(), removed_lines, rows })
+    Ok(View {
+        bytes: s.source.len(),
+        removed_lines,
+        rows,
+    })
 }
 
 fn to_json<T: Serialize>(v: &T) -> Result<String, JsError> {
@@ -166,8 +199,8 @@ mod tests {
         use wh_journal::Journal;
         pub fn sample() -> Bundle {
             let mut j = Journal::default();
-            j.record("original", 2, "fn a() {}\nfn b() {\n    bad(1);\n}\n");
-            j.record("items", 3, "fn b() {\n    bad(1);\n}\n");
+            j.record("original", 2, "fn a() {}\nfn b() {\n    bad(1);\n}\n", 3);
+            j.record("items", 3, "fn b() {\n    bad(1);\n}\n", 2);
             let reduction = serde_json::from_value(serde_json::json!({"signature":{"code":"E0425","message":"m","anchor":"bad","strictness":"strict"},"journal":j,"checks":3,"cache_hits":0,"exhausted":false})).unwrap();
             let json = serde_json::to_string(&Bundle::new("t", "2021", reduction)).unwrap();
             Bundle::parse(&json).unwrap()

@@ -12,7 +12,11 @@ struct TempDir(PathBuf);
 impl TempDir {
     fn new() -> Self {
         static N: AtomicUsize = AtomicUsize::new(0);
-        let p = std::env::temp_dir().join(format!("wh-eng-t-{}-{}", std::process::id(), N.fetch_add(1, Ordering::SeqCst)));
+        let p = std::env::temp_dir().join(format!(
+            "wh-eng-t-{}-{}",
+            std::process::id(),
+            N.fetch_add(1, Ordering::SeqCst)
+        ));
         std::fs::create_dir_all(&p).unwrap();
         Self(p)
     }
@@ -27,18 +31,33 @@ fn compile(source: &str, edition: &str, extra: &[&str]) -> (bool, String) {
     let dir = TempDir::new();
     std::fs::write(dir.0.join("repro.rs"), source).unwrap();
     let out = Command::new("rustc")
-        .args(["--error-format=json", "--emit=metadata", "--crate-type=lib", "--crate-name=repro", "--edition", edition, "-o", "repro.rmeta", "repro.rs"])
+        .args([
+            "--error-format=json",
+            "--emit=metadata",
+            "--crate-type=lib",
+            "--crate-name=repro",
+            "--edition",
+            edition,
+            "-o",
+            "repro.rmeta",
+            "repro.rs",
+        ])
         .args(extra)
         .current_dir(&dir.0)
         .output()
         .unwrap();
-    (out.status.success(), String::from_utf8_lossy(&out.stderr).into_owned())
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    )
 }
 
 struct Real(&'static str);
 impl Oracle for Real {
     fn check(&mut self, source: &str) -> Result<Vec<wh_diag::Diagnostic>, OracleError> {
-        Ok(wh_diag::decode(&compile(source, self.0, &["--cap-lints=allow"]).1))
+        Ok(wh_diag::decode(
+            &compile(source, self.0, &["--cap-lints=allow"]).1,
+        ))
     }
 }
 
@@ -50,13 +69,15 @@ fn fresh_errors(source: &str, edition: &str) -> BTreeMap<(String, String), usize
     for d in wh_diag::errors(&diags) {
         // Closure type names embed positions; they are not part of identity.
         let msg = d.message.split("{closure@").next().unwrap().to_string();
-        *m.entry((d.code.clone().unwrap_or_default(), msg)).or_insert(0) += 1;
+        *m.entry((d.code.clone().unwrap_or_default(), msg))
+            .or_insert(0) += 1;
     }
     m
 }
 
 fn run(src: &str, edition: &'static str, strictness: Strictness) -> Reduction {
-    reduce(src, Real(edition), Strategy::Gated, strictness, 1500).unwrap_or_else(|e| panic!("reduce failed: {e}\n{src}"))
+    reduce(src, Real(edition), Strategy::Gated, strictness, 1500)
+        .unwrap_or_else(|e| panic!("reduce failed: {e}\n{src}"))
 }
 
 /// The promises every successful reduction must keep.
@@ -64,15 +85,28 @@ fn check_edition(src: &str, edition: &'static str) -> Reduction {
     let r = run(src, edition, Strictness::Strict);
     let out = r.reduced();
     assert_eq!(r.original(), src, "trace does not start at the input");
-    assert!(out.len() <= src.len(), "output grew {} -> {}:\n{out}", src.len(), out.len());
-    r.journal.verify().unwrap_or_else(|e| panic!("trace does not verify: {e}"));
+    assert!(
+        out.len() <= src.len(),
+        "output grew {} -> {}:\n{out}",
+        src.len(),
+        out.len()
+    );
+    r.journal
+        .verify()
+        .unwrap_or_else(|e| panic!("trace does not verify: {e}"));
     let before = fresh_errors(src, edition);
     let after = fresh_errors(out, edition);
     let code = r.signature.code.clone().unwrap_or_default();
-    assert!(after.keys().any(|k| k.0 == code), "original error {code} lost:\n{out}\n{after:?}");
+    assert!(
+        after.keys().any(|k| k.0 == code),
+        "original error {code} lost:\n{out}\n{after:?}"
+    );
     for (k, n) in &after {
         let had = before.get(k).copied().unwrap_or(0);
-        assert!(*n <= had, "new error {k:?}: {had} before, {n} after\n--- input\n{src}\n--- output\n{out}");
+        assert!(
+            *n <= had,
+            "new error {k:?}: {had} before, {n} after\n--- input\n{src}\n--- output\n{out}"
+        );
     }
     r
 }
@@ -83,7 +117,11 @@ fn check(src: &str) -> Reduction {
 
 fn assert_gone(r: &Reduction, words: &[&str]) {
     for w in words {
-        assert!(!r.reduced().contains(w), "irrelevant `{w}` was not removed:\n{}", r.reduced());
+        assert!(
+            !r.reduced().contains(w),
+            "irrelevant `{w}` was not removed:\n{}",
+            r.reduced()
+        );
     }
 }
 
@@ -102,8 +140,14 @@ fn raw_strings_with_braces_and_quotes() {
 #[test]
 fn multi_line_string_as_the_evidence_is_kept_verbatim() {
     let lit = "\"first  \n\n}  last\"";
-    let r = check(&format!("pub fn unused() {{}}\npub fn f() -> u8 {{\n    {lit}\n}}\n"));
-    assert!(r.reduced().contains(lit), "literal altered:\n{}", r.reduced());
+    let r = check(&format!(
+        "pub fn unused() {{}}\npub fn f() -> u8 {{\n    {lit}\n}}\n"
+    ));
+    assert!(
+        r.reduced().contains(lit),
+        "literal altered:\n{}",
+        r.reduced()
+    );
     assert_gone(&r, &["unused"]);
 }
 
@@ -193,7 +237,14 @@ fn same_input_gives_the_same_trace() {
 fn tiny_budgets_still_return_a_valid_result() {
     let src = "pub fn a() {}\npub fn f() -> u8 { \"x\" }\n";
     for budget in [0, 1, 2, 3, 5] {
-        let r = reduce(src, Real("2021"), Strategy::Gated, Strictness::Strict, budget).unwrap();
+        let r = reduce(
+            src,
+            Real("2021"),
+            Strategy::Gated,
+            Strictness::Strict,
+            budget,
+        )
+        .unwrap();
         assert!(r.checks <= budget.max(2) && r.reduced().len() <= src.len());
         r.journal.verify().unwrap();
         assert!(!fresh_errors(r.reduced(), "2021").is_empty());
@@ -204,7 +255,11 @@ fn tiny_budgets_still_return_a_valid_result() {
 fn inputs_without_an_error_or_out_of_bounds_are_rejected() {
     let go = |s: &str| reduce(s, Real("2021"), Strategy::Gated, Strictness::Strict, 50);
     assert_eq!(go("pub fn ok() {}"), Err(ReduceError::NoError));
-    assert_eq!(go("fn unused() {}"), Err(ReduceError::NoError), "warnings are not failures");
+    assert_eq!(
+        go("fn unused() {}"),
+        Err(ReduceError::NoError),
+        "warnings are not failures"
+    );
     for s in ["", " \r\n\t", "a\0"] {
         assert!(matches!(go(s), Err(ReduceError::Source(_))));
     }
@@ -212,7 +267,13 @@ fn inputs_without_an_error_or_out_of_bounds_are_rejected() {
 
 #[test]
 fn syntax_broken_input_is_handled() {
-    for s in ["pub fn f( {", "pub fn f() { \"abc }", "/* open", "}}}", "pub fn a(){};\npub fn b()->u8{\"\"}"] {
+    for s in [
+        "pub fn f( {",
+        "pub fn f() { \"abc }",
+        "/* open",
+        "}}}",
+        "pub fn a(){};\npub fn b()->u8{\"\"}",
+    ] {
         check(s);
     }
 }

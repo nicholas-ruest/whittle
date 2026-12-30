@@ -25,13 +25,19 @@ impl Store {
     /// Writes a sibling file, syncs, then renames over the old one.
     pub fn save<T: Serialize>(&self, value: &T) -> Result<(), String> {
         use std::io::Write;
-        let bytes = serde_json::to_vec(&Envelope { schema: SCHEMA, value }).map_err(|e| e.to_string())?;
+        let bytes = serde_json::to_vec(&Envelope {
+            schema: SCHEMA,
+            value,
+        })
+        .map_err(|e| e.to_string())?;
         if let Some(dir) = self.path.parent() {
             std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
         }
         let tmp = self.path.with_extension("tmp");
         let mut f = std::fs::File::create(&tmp).map_err(|e| e.to_string())?;
-        f.write_all(&bytes).and_then(|()| f.sync_all()).map_err(|e| e.to_string())?;
+        f.write_all(&bytes)
+            .and_then(|()| f.sync_all())
+            .map_err(|e| e.to_string())?;
         std::fs::rename(&tmp, &self.path).map_err(|e| e.to_string())
     }
 
@@ -42,11 +48,17 @@ impl Store {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
             Err(e) => return Err(e.to_string()),
         };
-        let env: Envelope<serde_json::Value> = serde_json::from_slice(&bytes).map_err(|e| format!("saved workspace is corrupt: {e}"))?;
+        let env: Envelope<serde_json::Value> = serde_json::from_slice(&bytes)
+            .map_err(|e| format!("saved workspace is corrupt: {e}"))?;
         if env.schema != SCHEMA {
-            return Err(format!("saved workspace uses unknown schema {}", env.schema));
+            return Err(format!(
+                "saved workspace uses unknown schema {}",
+                env.schema
+            ));
         }
-        serde_json::from_value(env.value).map(Some).map_err(|e| format!("saved workspace is corrupt: {e}"))
+        serde_json::from_value(env.value)
+            .map(Some)
+            .map_err(|e| format!("saved workspace is corrupt: {e}"))
     }
 }
 

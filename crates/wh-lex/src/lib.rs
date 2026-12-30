@@ -50,8 +50,14 @@ fn class(kind: TokenKind, first: u8) -> Result<Option<Kind>, ()> {
         T::Literal { kind, .. } => {
             use LiteralKind as L;
             match kind {
-                L::Char { terminated: t } | L::Byte { terminated: t } | L::Str { terminated: t } | L::ByteStr { terminated: t } | L::CStr { terminated: t } => terminated(t)?,
-                L::RawStr { n_hashes } | L::RawByteStr { n_hashes } | L::RawCStr { n_hashes } => terminated(n_hashes.is_some())?,
+                L::Char { terminated: t }
+                | L::Byte { terminated: t }
+                | L::Str { terminated: t }
+                | L::ByteStr { terminated: t }
+                | L::CStr { terminated: t } => terminated(t)?,
+                L::RawStr { n_hashes } | L::RawByteStr { n_hashes } | L::RawCStr { n_hashes } => {
+                    terminated(n_hashes.is_some())?
+                }
                 L::Int { .. } | L::Float { .. } => {}
             }
             Kind::Literal
@@ -71,7 +77,10 @@ pub fn lex(text: &str) -> Result<Vec<Token>, LexError> {
         let end = start + t.len as usize;
         let first = text.as_bytes().get(start).copied().unwrap_or_default();
         if let Some(kind) = class(t.kind, first).map_err(|()| LexError(start))? {
-            out.push(Token { kind, span: Span::new(start, end) });
+            out.push(Token {
+                kind,
+                span: Span::new(start, end),
+            });
         }
         start = end;
     }
@@ -83,7 +92,14 @@ mod tests {
     use super::*;
     #[test]
     fn braces_inside_literals_and_comments_are_hidden() {
-        for s in [r#""{""#, "// {", "/* /* { */ } */", r##"r#"}"#"##, "'{'", "b'}'"] {
+        for s in [
+            r#""{""#,
+            "// {",
+            "/* /* { */ } */",
+            r##"r#"}"#"##,
+            "'{'",
+            "b'}'",
+        ] {
             assert_eq!(lex(s).unwrap().len(), 1, "{s}");
         }
     }

@@ -13,7 +13,10 @@ pub struct Edit {
 impl Edit {
     /// A deletion.
     pub fn delete(span: Span) -> Self {
-        Self { span, with: String::new() }
+        Self {
+            span,
+            with: String::new(),
+        }
     }
 }
 
@@ -63,8 +66,19 @@ mod tests {
     #[test]
     fn nested_is_subsumed_partial_is_refused() {
         let t = "abcdef";
-        assert_eq!(apply(t, &[Edit::delete(Span::new(1, 5)), Edit::delete(Span::new(2, 3))]).unwrap(), "af\n");
-        assert!(apply(t, &[Edit::delete(Span::new(0, 3)), Edit::delete(Span::new(2, 4))]).is_none());
+        assert_eq!(
+            apply(
+                t,
+                &[Edit::delete(Span::new(1, 5)), Edit::delete(Span::new(2, 3))]
+            )
+            .unwrap(),
+            "af\n"
+        );
+        assert!(apply(
+            t,
+            &[Edit::delete(Span::new(0, 3)), Edit::delete(Span::new(2, 4))]
+        )
+        .is_none());
         assert!(apply(t, &[Edit::delete(Span::new(0, 99))]).is_none());
     }
     #[test]

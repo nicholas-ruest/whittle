@@ -1,10 +1,26 @@
 //! Synthetic, original programs. The held-out templates differ from dev.
 
 const DEV: &[(&str, &str, &str)] = &[
-    ("E0308", "", "pub fn fault() -> u32 {\n    let label = \"seven\";\n    label\n}\n"),
-    ("E0425", "", "pub fn fault(total: u32) -> u32 {\n    total + missing_offset\n}\n"),
-    ("E0599", "pub struct Crate;\n", "pub fn fault(c: Crate) {\n    c.unpack();\n}\n"),
-    ("E0382", "pub struct Ticket;\npub fn consume(_t: Ticket) {}\n", "pub fn fault(t: Ticket) {\n    consume(t);\n    consume(t);\n}\n"),
+    (
+        "E0308",
+        "",
+        "pub fn fault() -> u32 {\n    let label = \"seven\";\n    label\n}\n",
+    ),
+    (
+        "E0425",
+        "",
+        "pub fn fault(total: u32) -> u32 {\n    total + missing_offset\n}\n",
+    ),
+    (
+        "E0599",
+        "pub struct Crate;\n",
+        "pub fn fault(c: Crate) {\n    c.unpack();\n}\n",
+    ),
+    (
+        "E0382",
+        "pub struct Ticket;\npub fn consume(_t: Ticket) {}\n",
+        "pub fn fault(t: Ticket) {\n    consume(t);\n    consume(t);\n}\n",
+    ),
 ];
 
 const HELD_OUT: &[(&str, &str, &str)] = &[
@@ -28,7 +44,11 @@ fn noise(i: usize) -> String {
 
 /// Cases for `dev` or anything else meaning held-out.
 pub fn split(which: &str) -> Vec<(String, String)> {
-    let (templates, sizes): (_, &[usize]) = if which == "dev" { (DEV, &[4, 8, 12]) } else { (HELD_OUT, &[5, 9, 13, 17]) };
+    let (templates, sizes): (_, &[usize]) = if which == "dev" {
+        (DEV, &[4, 8, 12])
+    } else {
+        (HELD_OUT, &[5, 9, 13, 17])
+    };
     let mut out = Vec::new();
     for (t, (code, support, fault)) in templates.iter().enumerate() {
         for &n in sizes {
@@ -76,7 +96,11 @@ pub fn connected() -> Vec<(String, String)> {
                 if i == at {
                     src.push_str(fault);
                 }
-                let prev = if i % 5 == 0 { "0".to_string() } else { format!("step{}()", i - 1) };
+                let prev = if i % 5 == 0 {
+                    "0".to_string()
+                } else {
+                    format!("step{}()", i - 1)
+                };
                 src.push_str(&format!("pub struct Gauge{i} {{\n    pub level: u64,\n}}\npub fn step{i}() -> u64 {{\n    let g = Gauge{i} {{ level: {i} }};\n    g.level + {prev}\n}}\n"));
             }
             out.push((format!("{code}-{n}"), src));
@@ -93,6 +117,8 @@ mod tests {
         let (dev, held) = (split("dev"), split("held-out"));
         assert_eq!((dev.len(), held.len()), (12, 24));
         assert_eq!(connected().len(), 24);
-        assert!(dev.iter().all(|(n, _)| !held.iter().any(|(m, _)| m[..5] == n[..5])));
+        assert!(dev
+            .iter()
+            .all(|(n, _)| !held.iter().any(|(m, _)| m[..5] == n[..5])));
     }
 }

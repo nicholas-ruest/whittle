@@ -27,13 +27,13 @@ Crates: wh-ddmin, wh-strategy. Aggregate: search run. Invariant: each accepted p
 Crates: wh-oracle, wh-cache, wh-rustc. Aggregate: budgeted oracle. Invariant: hard check cap. Domain event: none. Port: Oracle. Anti-corruption layer: rustc process adapter. Core tests: wh-oracle.
 
 ## Evidence
-Crates: wh-journal. Aggregate: Journal. Invariant: chain intact, sizes decrease. Domain event: Step accepted. Port: none. Anti-corruption layer: none. Core tests: wh-journal.
+Crates: wh-journal. Aggregate: Journal. Invariant: chain intact, sizes decrease. Domain event: Step (a recorded accepted reduction). Port: none. Anti-corruption layer: none. Core tests: wh-journal.
 
 ## Session
-Crates: wh-engine, wh-api. Aggregate: Reduction. Invariant: failed requests keep accepted state. Domain event: Step accepted. Port: Oracle. Anti-corruption layer: none. Core tests: wh-api.
+Crates: wh-engine, wh-api. Aggregate: Reduction. Invariant: failed requests keep accepted state. Domain event: none. Port: Oracle. Anti-corruption layer: none. Core tests: wh-api.
 
 ## Publication
 Crates: wh-bundle, wh-wasm. Aggregate: Bundle. Invariant: seal and trace verify. Domain event: none. Port: none. Anti-corruption layer: none. Core tests: wh-bundle.
 
 ## Persistence
-Crates: wh-store. Aggregate: saved envelope. Invariant: atomic replace, versioned. Domain event: none. Port: Store. Anti-corruption layer: none. Core tests: wh-store.
+Crates: wh-store. Aggregate: saved envelope. Invariant: atomic replace, versioned. Domain event: none. Port: none. Anti-corruption layer: none. Core tests: wh-store.

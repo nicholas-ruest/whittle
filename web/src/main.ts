@@ -234,16 +234,18 @@ async function start(): Promise<void> {
     ? `Runs ${server.toolchain} on this machine. Files that read other files or load macros are refused. This is screening, not a sandbox: only reduce code you would compile.`
     : "This hosted page cannot run a compiler. You can check a file against the intake rules here; to reduce it, clone the source and run: cargo run --release -p wh-server";
   const saved = space.saved();
+  let damaged = false;
   if (saved?.imported) {
     try {
       space.accept("imported", saved.imported);
       return render(saved.step);
     } catch {
-      notice("The saved bundle was damaged and was not restored.", "error");
+      damaged = true;
     }
   }
   const known = SAMPLES.find((s) => s.id === saved?.id);
   await openSample((known ?? SAMPLES[0]!).id, known ? saved?.step : undefined);
+  if (damaged) notice("The saved bundle was damaged and was not restored.", "error");
 }
 
 void start().catch((error: unknown) => notice(`Whittle could not start: ${(error as Error).message}. It needs WebAssembly.`, "error"));

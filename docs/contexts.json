@@ -97,7 +97,7 @@
   ],
   "aggregate": "Journal",
   "invariant": "chain intact, sizes decrease",
-  "domain_event": "Step accepted",
+  "domain_event": "Step",
   "port": null,
   "anti_corruption": null,
   "tested_in": "wh-journal"
@@ -110,7 +110,7 @@
   ],
   "aggregate": "Reduction",
   "invariant": "failed requests keep accepted state",
-  "domain_event": "Step accepted",
+  "domain_event": null,
   "port": "Oracle",
   "anti_corruption": null,
   "tested_in": "wh-api"
@@ -136,7 +136,7 @@
   "aggregate": "saved envelope",
   "invariant": "atomic replace, versioned",
   "domain_event": null,
-  "port": "Store",
+  "port": null,
   "anti_corruption": null,
   "tested_in": "wh-store"
  }

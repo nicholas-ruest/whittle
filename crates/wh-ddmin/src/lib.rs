@@ -14,7 +14,11 @@ pub fn maximise(n: usize, mut test: impl FnMut(&[usize]) -> bool) -> Vec<usize> 
         let mut progressed = false;
         while start < remaining.len() {
             let end = (start + chunk).min(remaining.len());
-            let mut trial: Vec<usize> = applied.iter().chain(&remaining[start..end]).copied().collect();
+            let mut trial: Vec<usize> = applied
+                .iter()
+                .chain(&remaining[start..end])
+                .copied()
+                .collect();
             trial.sort_unstable();
             if test(&trial) {
                 applied = trial;
@@ -48,7 +52,10 @@ mod tests {
     }
     #[test]
     fn dependency_chains_resolve_by_repetition() {
-        assert_eq!(maximise(2, |s| !s.contains(&0) || s.contains(&1)), vec![0, 1]);
+        assert_eq!(
+            maximise(2, |s| !s.contains(&0) || s.contains(&1)),
+            vec![0, 1]
+        );
         assert!(maximise(0, |_| true).is_empty());
     }
 }

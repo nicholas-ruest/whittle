@@ -57,7 +57,9 @@ struct Walker<'a> {
 
 impl Walker<'_> {
     fn word(&self, i: usize) -> &str {
-        self.tokens.get(i).map_or("", |t| &self.text[t.span.start..t.span.end])
+        self.tokens
+            .get(i)
+            .map_or("", |t| &self.text[t.span.start..t.span.end])
     }
 
     fn walk(&mut self, from: usize, to: usize, mode: UnitKind, depth: usize) {
@@ -91,10 +93,31 @@ impl Walker<'_> {
                     }
                     Kind::Ident => {
                         let w = self.word(i);
-                        if keyword.is_empty() && matches!(w, "fn" | "struct" | "enum" | "union" | "trait" | "impl" | "mod" | "const" | "static" | "type" | "match" | "macro_rules") {
+                        // `const fn`, `const unsafe fn`: a qualifier, not a constant.
+                        let qualifier = w == "const"
+                            && matches!(self.word(i + 1), "fn" | "unsafe" | "async" | "extern");
+                        if keyword.is_empty()
+                            && !qualifier
+                            && matches!(
+                                w,
+                                "fn" | "struct"
+                                    | "enum"
+                                    | "union"
+                                    | "trait"
+                                    | "impl"
+                                    | "mod"
+                                    | "const"
+                                    | "static"
+                                    | "type"
+                                    | "match"
+                                    | "macro_rules"
+                            )
+                        {
                             keyword = w.to_string();
                             let n = i + if w == "macro_rules" { 2 } else { 1 };
-                            if !matches!(w, "impl" | "match") && self.tokens.get(n).is_some_and(|t| t.kind == Kind::Ident) {
+                            if !matches!(w, "impl" | "match")
+                                && self.tokens.get(n).is_some_and(|t| t.kind == Kind::Ident)
+                            {
                                 name = Some(self.word(n).to_string());
                             }
                         }
@@ -110,8 +133,16 @@ impl Walker<'_> {
                 "macro_rules" => None,
                 _ => Some(UnitKind::Statement),
             };
-            let body = brace.filter(|&(o, c)| keyword == "fn" && c > o).map(|(o, c)| Span::new(self.tokens[o].span.end, self.tokens[c].span.start));
-            self.units.push(Unit { span, kind: mode, name, depth, body });
+            let body = brace
+                .filter(|&(o, c)| keyword == "fn" && c > o)
+                .map(|(o, c)| Span::new(self.tokens[o].span.end, self.tokens[c].span.start));
+            self.units.push(Unit {
+                span,
+                kind: mode,
+                name,
+                depth,
+                body,
+            });
             if let (Some((open, close)), Some(inner)) = (brace, inner) {
                 if depth < MAX_DEPTH {
                     self.walk(open + 1, close, inner, depth + 1);
@@ -124,18 +155,32 @@ impl Walker<'_> {
         if next >= to {
             return true;
         }
-        if mode == UnitKind::Member || keyword == "const" || keyword == "static" || self.word(next) == "else" {
+        if mode == UnitKind::Member
+            || keyword == "const"
+            || keyword == "static"
+            || self.word(next) == "else"
+        {
             return false;
         }
-        !matches!(self.tokens[next].kind, Kind::Punct(b';' | b'.' | b'?' | b',' | b'=' | b'+' | b'-' | b'*' | b'/' | b'&' | b'|'))
+        !matches!(
+            self.tokens[next].kind,
+            Kind::Punct(b';' | b'.' | b'?' | b',' | b'=' | b'+' | b'-' | b'*' | b'/' | b'&' | b'|')
+        )
     }
 }
 
 /// Every unit, parents before children.
 pub fn units(text: &str) -> Result<Vec<Unit>, LexError> {
-    let tokens: Vec<Token> = lex(text)?.into_iter().filter(|t| t.kind != Kind::Comment).collect();
+    let tokens: Vec<Token> = lex(text)?
+        .into_iter()
+        .filter(|t| t.kind != Kind::Comment)
+        .collect();
     let n = tokens.len();
-    let mut w = Walker { text, tokens, units: Vec::new() };
+    let mut w = Walker {
+        text,
+        tokens,
+        units: Vec::new(),
+    };
     w.walk(0, n, UnitKind::Item, 0);
     Ok(w.units)
 }
@@ -156,9 +201,23 @@ mod tests {
     #[test]
     fn else_chains_stay_one_statement() {
         let u = units(SRC).unwrap();
-        let st: Vec<_> = u.iter().filter(|u| u.kind == UnitKind::Statement && u.depth == 2).collect();
+        let st: Vec<_> = u
+            .iter()
+            .filter(|u| u.kind == UnitKind::Statement && u.depth == 2)
+            .collect();
         assert_eq!(st.len(), 3);
         assert!(SRC[st[1].span.start..st[1].span.end].contains("else"));
+    }
+    #[test]
+    fn const_fn_is_one_item_not_a_constant() {
+        let u =
+            units("const fn a() -> u8 { 1 }\nfn b() {}\nconst N: u8 = { 1 };\nfn c() {}").unwrap();
+        let names: Vec<_> = u
+            .iter()
+            .filter(|u| u.depth == 0)
+            .map(|u| u.name.clone().unwrap_or_default())
+            .collect();
+        assert_eq!(names, ["a", "b", "N", "c"]);
     }
     #[test]
     fn unbalanced_or_deep_input_does_not_crash() {

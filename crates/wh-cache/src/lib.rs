@@ -13,7 +13,11 @@ pub struct Cached<O> {
 impl<O: Oracle> Cached<O> {
     /// Wraps an oracle.
     pub fn new(inner: O) -> Self {
-        Self { inner, seen: HashMap::new(), hits: 0 }
+        Self {
+            inner,
+            seen: HashMap::new(),
+            hits: 0,
+        }
     }
     /// Lookups answered from memory.
     pub fn hits(&self) -> usize {

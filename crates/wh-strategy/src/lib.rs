@@ -41,7 +41,9 @@ impl Run<'_> {
         let judge = &mut self.judge;
         maximise(pass.edits.len(), |set| {
             let edits: Vec<Edit> = set.iter().map(|&i| pass.edits[i].clone()).collect();
-            let Some(candidate) = apply(&base, &edits) else { return false };
+            let Some(candidate) = apply(&base, &edits) else {
+                return false;
+            };
             if candidate.len() >= best.as_ref().map_or(base.len(), |b| b.0.len()) {
                 return false;
             }
@@ -64,12 +66,15 @@ impl Run<'_> {
     fn gate(&mut self, names: &[String]) {
         for hops in [1, 2] {
             let Ok(u) = units(&self.text) else { return };
-            let outside = wh_deps::outside_neighbourhood(&self.text, &u, &self.anchors, names, hops);
+            let outside =
+                wh_deps::outside_neighbourhood(&self.text, &u, &self.anchors, names, hops);
             if outside.is_empty() {
                 return;
             }
             let edits: Vec<Edit> = outside.into_iter().map(Edit::delete).collect();
-            let Some(candidate) = apply(&self.text, &edits) else { return };
+            let Some(candidate) = apply(&self.text, &edits) else {
+                return;
+            };
             if let Some(anchors) = self.judge.judge("nominate", &candidate) {
                 self.text = candidate;
                 self.anchors = anchors;
@@ -89,16 +94,32 @@ impl Run<'_> {
                 Edit::delete(s)
             })
             .collect();
-        self.pass(&Pass { name: "lines", edits });
+        self.pass(&Pass {
+            name: "lines",
+            edits,
+        });
     }
 
     fn syntax(&mut self, ordered: bool) {
-        let spans: Vec<Span> = lex(&self.text).unwrap_or_default().iter().filter(|t| t.kind == Kind::Comment).map(|t| t.span).collect();
+        let spans: Vec<Span> = lex(&self.text)
+            .unwrap_or_default()
+            .iter()
+            .filter(|t| t.kind == Kind::Comment)
+            .map(|t| t.span)
+            .collect();
         self.pass(&comments(&spans));
-        for (kind, max_depth) in [(UnitKind::Item, 3), (UnitKind::Member, 4), (UnitKind::Statement, 6)] {
+        for (kind, max_depth) in [
+            (UnitKind::Item, 3),
+            (UnitKind::Member, 4),
+            (UnitKind::Statement, 6),
+        ] {
             for depth in 0..=max_depth {
                 let Ok(u) = units(&self.text) else { return };
-                let rank = if ordered { wh_deps::distances(&self.text, &u, &self.anchors) } else { vec![0; u.len()] };
+                let rank = if ordered {
+                    wh_deps::distances(&self.text, &u, &self.anchors)
+                } else {
+                    vec![0; u.len()]
+                };
                 self.pass(&delete_units(&u, kind, depth, &rank));
             }
         }
@@ -110,8 +131,18 @@ impl Run<'_> {
 
 /// Repeats rounds until one makes no progress. Terminates because every
 /// accepted candidate is strictly shorter.
-pub fn search(strategy: Strategy, text: &str, anchors: Vec<Span>, names: &[String], judge: &mut dyn Judge) -> String {
-    let mut run = Run { text: text.to_string(), anchors, judge };
+pub fn search(
+    strategy: Strategy,
+    text: &str,
+    anchors: Vec<Span>,
+    names: &[String],
+    judge: &mut dyn Judge,
+) -> String {
+    let mut run = Run {
+        text: text.to_string(),
+        anchors,
+        judge,
+    };
     if strategy == Strategy::Gated {
         run.gate(names);
     }
@@ -140,10 +171,20 @@ mod tests {
     #[test]
     fn every_strategy_shrinks_and_preserves() {
         let src = "// note\nfn a() {}\nfn b() {\n    keep();\n    other();\n}\n";
-        for s in [Strategy::Lines, Strategy::Syntax, Strategy::Anchored, Strategy::Gated] {
+        for s in [
+            Strategy::Lines,
+            Strategy::Syntax,
+            Strategy::Anchored,
+            Strategy::Gated,
+        ] {
             let out = search(s, src, vec![], &[], &mut Needs("keep()"));
-            assert!(out.contains("keep()") && out.len() < src.len(), "{s:?} {out}");
+            assert!(
+                out.contains("keep()") && out.len() < src.len(),
+                "{s:?} {out}"
+            );
         }
-        assert!(!search(Strategy::Anchored, src, vec![], &[], &mut Needs("keep()")).contains("other"));
+        assert!(
+            !search(Strategy::Anchored, src, vec![], &[], &mut Needs("keep()")).contains("other")
+        );
     }
 }

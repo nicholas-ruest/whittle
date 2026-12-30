@@ -1,0 +1,8 @@
+{
+ "reviewer": "independent Claude subagent, 2026-12-29",
+ "thin_splits": [
+  "wh-passes",
+  "wh-cache",
+  "wh-edit"
+ ]
+}

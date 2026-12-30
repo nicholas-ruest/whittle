@@ -43,7 +43,9 @@ pub struct Toolchain {
 }
 
 fn run_text(cmd: &mut Command) -> Result<String, OracleError> {
-    let o = cmd.output().map_err(|e| OracleError::Unavailable(e.to_string()))?;
+    let o = cmd
+        .output()
+        .map_err(|e| OracleError::Unavailable(e.to_string()))?;
     if !o.status.success() {
         return Err(OracleError::Unavailable("rustc query failed".into()));
     }
@@ -72,12 +74,23 @@ pub struct RustcOracle {
 
 impl RustcOracle {
     /// Creates a fresh working directory, so no state is shared between sessions.
-    pub fn new(toolchain: Toolchain, edition: Edition, timeout: Duration) -> Result<Self, OracleError> {
+    pub fn new(
+        toolchain: Toolchain,
+        edition: Edition,
+        timeout: Duration,
+    ) -> Result<Self, OracleError> {
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
-        let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.subsec_nanos());
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.subsec_nanos());
         let dir = std::env::temp_dir().join(format!("whittle-{}-{n}-{nanos}", std::process::id()));
         std::fs::create_dir(&dir).map_err(|e| OracleError::Unavailable(e.to_string()))?;
-        Ok(Self { toolchain, edition, timeout, dir })
+        Ok(Self {
+            toolchain,
+            edition,
+            timeout,
+            dir,
+        })
     }
 }
 
@@ -92,7 +105,17 @@ impl Oracle for RustcOracle {
         let io = |e: std::io::Error| OracleError::Unavailable(e.to_string());
         std::fs::write(self.dir.join("repro.rs"), source).map_err(io)?;
         let mut child = Command::new(&self.toolchain.binary)
-            .args(["--error-format=json", "--emit=metadata", "--crate-type=lib", "--crate-name=repro", "--cap-lints=allow", "--edition", self.edition.as_str(), "-o", "repro.rmeta", "repro.rs"])
+            .args([
+                "--error-format=json",
+                "--emit=metadata",
+                "--crate-type=lib",
+                "--crate-name=repro",
+                "--edition",
+                self.edition.as_str(),
+                "-o",
+                "repro.mir",
+                "repro.rs",
+            ])
             .current_dir(&self.dir)
             .env_clear()
             .stdin(Stdio::null())
@@ -100,7 +123,10 @@ impl Oracle for RustcOracle {
             .stderr(Stdio::piped())
             .spawn()
             .map_err(io)?;
-        let stderr = child.stderr.take().ok_or_else(|| OracleError::Unavailable("no stderr".into()))?;
+        let stderr = child
+            .stderr
+            .take()
+            .ok_or_else(|| OracleError::Unavailable("no stderr".into()))?;
         let reader = std::thread::spawn(move || {
             let mut buf = Vec::new();
             let _ = stderr.take(4 << 20).read_to_end(&mut buf);
@@ -118,10 +144,14 @@ impl Oracle for RustcOracle {
             }
             std::thread::sleep(Duration::from_millis(3));
         };
-        let out = reader.join().map_err(|_| OracleError::Unavailable("stderr reader failed".into()))?;
+        let out = reader
+            .join()
+            .map_err(|_| OracleError::Unavailable("stderr reader failed".into()))?;
         let diags = decode(&out);
         if !status.success() && wh_diag::errors(&diags).next().is_none() {
-            return Err(OracleError::Unavailable("compiler failed without a diagnostic".into()));
+            return Err(OracleError::Unavailable(
+                "compiler failed without a diagnostic".into(),
+            ));
         }
         Ok(diags)
     }
@@ -135,16 +165,29 @@ mod tests {
     }
     #[test]
     fn real_compiler_reports_code_and_span() {
-        let d = oracle(Duration::from_secs(20)).check("pub fn f() -> u8 { \"x\" }").unwrap();
+        let d = oracle(Duration::from_secs(20))
+            .check("pub fn f() -> u8 { \"x\" }")
+            .unwrap();
         assert_eq!(d[0].code.as_deref(), Some("E0308"));
         assert!(d[0].primary.is_some());
     }
     #[test]
     fn clean_program_has_no_errors() {
-        assert_eq!(wh_diag::errors(&oracle(Duration::from_secs(20)).check("pub fn f() {}").unwrap()).count(), 0);
+        assert_eq!(
+            wh_diag::errors(
+                &oracle(Duration::from_secs(20))
+                    .check("pub fn f() {}")
+                    .unwrap()
+            )
+            .count(),
+            0
+        );
     }
     #[test]
     fn timeout_is_enforced() {
-        assert_eq!(oracle(Duration::ZERO).check("pub fn f() {}"), Err(OracleError::Timeout));
+        assert_eq!(
+            oracle(Duration::ZERO).check("pub fn f() {}"),
+            Err(OracleError::Timeout)
+        );
     }
 }
