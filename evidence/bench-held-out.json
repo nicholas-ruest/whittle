@@ -1,0 +1,483 @@
+{
+  "ablation": {
+    "anchored_fewer_checks_than_syntax_pct": 20.93425605536332,
+    "met": true,
+    "threshold_pct": 10.0
+  },
+  "cases": 24,
+  "median_bytes": {
+    "anchored": 107,
+    "lines": 434,
+    "syntax": 107
+  },
+  "primary": {
+    "anchored_smaller_than_lines_pct": 75.34562211981567,
+    "met": true,
+    "threshold_pct": 25.0
+  },
+  "rows": [
+    {
+      "anchored": {
+        "bytes": 107,
+        "checks": 13,
+        "exhausted": false
+      },
+      "case": "E0502-5",
+      "lines": {
+        "bytes": 127,
+        "checks": 141,
+        "exhausted": false
+      },
+      "original_bytes": 995,
+      "syntax": {
+        "bytes": 107,
+        "checks": 17,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 107,
+        "checks": 14,
+        "exhausted": false
+      },
+      "case": "E0502-9",
+      "lines": {
+        "bytes": 205,
+        "checks": 375,
+        "exhausted": false
+      },
+      "original_bytes": 1671,
+      "syntax": {
+        "bytes": 107,
+        "checks": 21,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 107,
+        "checks": 13,
+        "exhausted": false
+      },
+      "case": "E0502-13",
+      "lines": {
+        "bytes": 436,
+        "checks": 198,
+        "exhausted": false
+      },
+      "original_bytes": 2357,
+      "syntax": {
+        "bytes": 107,
+        "checks": 20,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 107,
+        "checks": 14,
+        "exhausted": false
+      },
+      "case": "E0502-17",
+      "lines": {
+        "bytes": 434,
+        "checks": 478,
+        "exhausted": false
+      },
+      "original_bytes": 3044,
+      "syntax": {
+        "bytes": 107,
+        "checks": 23,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 157,
+        "checks": 16,
+        "exhausted": false
+      },
+      "case": "E0499-5",
+      "lines": {
+        "bytes": 519,
+        "checks": 197,
+        "exhausted": false
+      },
+      "original_bytes": 949,
+      "syntax": {
+        "bytes": 157,
+        "checks": 21,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 157,
+        "checks": 15,
+        "exhausted": false
+      },
+      "case": "E0499-9",
+      "lines": {
+        "bytes": 374,
+        "checks": 236,
+        "exhausted": false
+      },
+      "original_bytes": 1625,
+      "syntax": {
+        "bytes": 157,
+        "checks": 25,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 157,
+        "checks": 20,
+        "exhausted": false
+      },
+      "case": "E0499-13",
+      "lines": {
+        "bytes": 504,
+        "checks": 258,
+        "exhausted": false
+      },
+      "original_bytes": 2312,
+      "syntax": {
+        "bytes": 157,
+        "checks": 24,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 157,
+        "checks": 15,
+        "exhausted": false
+      },
+      "case": "E0499-17",
+      "lines": {
+        "bytes": 1262,
+        "checks": 282,
+        "exhausted": false
+      },
+      "original_bytes": 2999,
+      "syntax": {
+        "bytes": 157,
+        "checks": 27,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 107,
+        "checks": 20,
+        "exhausted": false
+      },
+      "case": "E0277-5",
+      "lines": {
+        "bytes": 356,
+        "checks": 312,
+        "exhausted": false
+      },
+      "original_bytes": 1012,
+      "syntax": {
+        "bytes": 107,
+        "checks": 24,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 107,
+        "checks": 26,
+        "exhausted": false
+      },
+      "case": "E0277-9",
+      "lines": {
+        "bytes": 429,
+        "checks": 638,
+        "exhausted": false
+      },
+      "original_bytes": 1694,
+      "syntax": {
+        "bytes": 107,
+        "checks": 28,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 107,
+        "checks": 21,
+        "exhausted": false
+      },
+      "case": "E0277-13",
+      "lines": {
+        "bytes": 481,
+        "checks": 409,
+        "exhausted": false
+      },
+      "original_bytes": 2381,
+      "syntax": {
+        "bytes": 107,
+        "checks": 32,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 107,
+        "checks": 26,
+        "exhausted": false
+      },
+      "case": "E0277-17",
+      "lines": {
+        "bytes": 336,
+        "checks": 1044,
+        "exhausted": false
+      },
+      "original_bytes": 3068,
+      "syntax": {
+        "bytes": 107,
+        "checks": 25,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 70,
+        "checks": 11,
+        "exhausted": false
+      },
+      "case": "E0384-5",
+      "lines": {
+        "bytes": 418,
+        "checks": 238,
+        "exhausted": false
+      },
+      "original_bytes": 865,
+      "syntax": {
+        "bytes": 70,
+        "checks": 12,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 70,
+        "checks": 11,
+        "exhausted": false
+      },
+      "case": "E0384-9",
+      "lines": {
+        "bytes": 189,
+        "checks": 296,
+        "exhausted": false
+      },
+      "original_bytes": 1549,
+      "syntax": {
+        "bytes": 70,
+        "checks": 21,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 70,
+        "checks": 15,
+        "exhausted": false
+      },
+      "case": "E0384-13",
+      "lines": {
+        "bytes": 569,
+        "checks": 396,
+        "exhausted": false
+      },
+      "original_bytes": 2236,
+      "syntax": {
+        "bytes": 70,
+        "checks": 15,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 70,
+        "checks": 11,
+        "exhausted": false
+      },
+      "case": "E0384-17",
+      "lines": {
+        "bytes": 305,
+        "checks": 1235,
+        "exhausted": false
+      },
+      "original_bytes": 2923,
+      "syntax": {
+        "bytes": 70,
+        "checks": 19,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 87,
+        "checks": 23,
+        "exhausted": false
+      },
+      "case": "E0061-5",
+      "lines": {
+        "bytes": 255,
+        "checks": 130,
+        "exhausted": false
+      },
+      "original_bytes": 977,
+      "syntax": {
+        "bytes": 87,
+        "checks": 21,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 87,
+        "checks": 17,
+        "exhausted": false
+      },
+      "case": "E0061-9",
+      "lines": {
+        "bytes": 484,
+        "checks": 296,
+        "exhausted": false
+      },
+      "original_bytes": 1663,
+      "syntax": {
+        "bytes": 87,
+        "checks": 26,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 87,
+        "checks": 32,
+        "exhausted": false
+      },
+      "case": "E0061-13",
+      "lines": {
+        "bytes": 724,
+        "checks": 426,
+        "exhausted": false
+      },
+      "original_bytes": 2350,
+      "syntax": {
+        "bytes": 87,
+        "checks": 29,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 87,
+        "checks": 23,
+        "exhausted": false
+      },
+      "case": "E0061-17",
+      "lines": {
+        "bytes": 938,
+        "checks": 438,
+        "exhausted": false
+      },
+      "original_bytes": 3037,
+      "syntax": {
+        "bytes": 87,
+        "checks": 35,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 142,
+        "checks": 22,
+        "exhausted": false
+      },
+      "case": "E0505-5",
+      "lines": {
+        "bytes": 240,
+        "checks": 207,
+        "exhausted": false
+      },
+      "original_bytes": 934,
+      "syntax": {
+        "bytes": 142,
+        "checks": 21,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 142,
+        "checks": 21,
+        "exhausted": false
+      },
+      "case": "E0505-9",
+      "lines": {
+        "bytes": 540,
+        "checks": 608,
+        "exhausted": false
+      },
+      "original_bytes": 1621,
+      "syntax": {
+        "bytes": 142,
+        "checks": 30,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 142,
+        "checks": 28,
+        "exhausted": false
+      },
+      "case": "E0505-13",
+      "lines": {
+        "bytes": 464,
+        "checks": 262,
+        "exhausted": false
+      },
+      "original_bytes": 2308,
+      "syntax": {
+        "bytes": 142,
+        "checks": 33,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 142,
+        "checks": 30,
+        "exhausted": false
+      },
+      "case": "E0505-17",
+      "lines": {
+        "bytes": 377,
+        "checks": 804,
+        "exhausted": false
+      },
+      "original_bytes": 2995,
+      "syntax": {
+        "bytes": 142,
+        "checks": 29,
+        "exhausted": false
+      }
+    }
+  ],
+  "split": "held-out",
+  "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "total_checks": {
+    "anchored": 457,
+    "lines": 9904,
+    "syntax": 578
+  }
+}
