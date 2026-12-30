@@ -1,17 +1,17 @@
 {
   "ablation": {
-    "anchored_fewer_checks_than_syntax_pct": 37.12871287128713,
+    "anchored_fewer_checks_than_syntax_pct": 35.86497890295358,
     "met": true,
     "threshold_pct": 10.0
   },
   "cases": 12,
   "median_bytes": {
     "anchored": 63,
-    "lines": 188,
+    "lines": 229,
     "syntax": 63
   },
   "primary": {
-    "anchored_smaller_than_lines_pct": 66.48936170212765,
+    "anchored_smaller_than_lines_pct": 72.48908296943232,
     "met": true,
     "threshold_pct": 25.0
   },
@@ -24,30 +24,11 @@
       },
       "case": "E0308-4",
       "lines": {
-        "bytes": 242,
-        "checks": 70,
+        "bytes": 61,
+        "checks": 131,
         "exhausted": false
       },
       "original_bytes": 737,
-      "syntax": {
-        "bytes": 61,
-        "checks": 13,
-        "exhausted": false
-      }
-    },
-    {
-      "anchored": {
-        "bytes": 61,
-        "checks": 9,
-        "exhausted": false
-      },
-      "case": "E0308-8",
-      "lines": {
-        "bytes": 61,
-        "checks": 141,
-        "exhausted": false
-      },
-      "original_bytes": 1413,
       "syntax": {
         "bytes": 61,
         "checks": 15,
@@ -60,16 +41,35 @@
         "checks": 9,
         "exhausted": false
       },
+      "case": "E0308-8",
+      "lines": {
+        "bytes": 143,
+        "checks": 185,
+        "exhausted": false
+      },
+      "original_bytes": 1413,
+      "syntax": {
+        "bytes": 61,
+        "checks": 17,
+        "exhausted": false
+      }
+    },
+    {
+      "anchored": {
+        "bytes": 61,
+        "checks": 9,
+        "exhausted": false
+      },
       "case": "E0308-12",
       "lines": {
         "bytes": 61,
-        "checks": 102,
+        "checks": 184,
         "exhausted": false
       },
       "original_bytes": 2097,
       "syntax": {
         "bytes": 61,
-        "checks": 17,
+        "checks": 19,
         "exhausted": false
       }
     },
@@ -81,8 +81,8 @@
       },
       "case": "E0425-4",
       "lines": {
-        "bytes": 63,
-        "checks": 70,
+        "bytes": 182,
+        "checks": 72,
         "exhausted": false
       },
       "original_bytes": 739,
@@ -100,14 +100,14 @@
       },
       "case": "E0425-8",
       "lines": {
-        "bytes": 259,
-        "checks": 83,
+        "bytes": 229,
+        "checks": 291,
         "exhausted": false
       },
       "original_bytes": 1415,
       "syntax": {
         "bytes": 63,
-        "checks": 12,
+        "checks": 20,
         "exhausted": false
       }
     },
@@ -119,27 +119,27 @@
       },
       "case": "E0425-12",
       "lines": {
-        "bytes": 75,
-        "checks": 158,
+        "bytes": 161,
+        "checks": 444,
         "exhausted": false
       },
       "original_bytes": 2101,
       "syntax": {
         "bytes": 63,
-        "checks": 15,
+        "checks": 19,
         "exhausted": false
       }
     },
     {
       "anchored": {
         "bytes": 61,
-        "checks": 9,
+        "checks": 14,
         "exhausted": false
       },
       "case": "E0599-4",
       "lines": {
-        "bytes": 188,
-        "checks": 120,
+        "bytes": 290,
+        "checks": 251,
         "exhausted": false
       },
       "original_bytes": 737,
@@ -152,32 +152,32 @@
     {
       "anchored": {
         "bytes": 61,
-        "checks": 12,
+        "checks": 13,
         "exhausted": false
       },
       "case": "E0599-8",
       "lines": {
-        "bytes": 81,
-        "checks": 174,
+        "bytes": 409,
+        "checks": 751,
         "exhausted": false
       },
       "original_bytes": 1413,
       "syntax": {
         "bytes": 61,
-        "checks": 20,
+        "checks": 22,
         "exhausted": false
       }
     },
     {
       "anchored": {
         "bytes": 61,
-        "checks": 12,
+        "checks": 21,
         "exhausted": false
       },
       "case": "E0599-12",
       "lines": {
-        "bytes": 81,
-        "checks": 108,
+        "bytes": 645,
+        "checks": 447,
         "exhausted": false
       },
       "original_bytes": 2100,
@@ -195,52 +195,52 @@
       },
       "case": "E0382-4",
       "lines": {
-        "bytes": 230,
-        "checks": 153,
+        "bytes": 721,
+        "checks": 136,
         "exhausted": false
       },
       "original_bytes": 785,
       "syntax": {
         "bytes": 109,
-        "checks": 16,
+        "checks": 19,
         "exhausted": false
       }
     },
     {
       "anchored": {
         "bytes": 109,
-        "checks": 16,
+        "checks": 20,
         "exhausted": false
       },
       "case": "E0382-8",
       "lines": {
-        "bytes": 230,
-        "checks": 112,
+        "bytes": 228,
+        "checks": 300,
         "exhausted": false
       },
       "original_bytes": 1467,
       "syntax": {
         "bytes": 109,
-        "checks": 21,
+        "checks": 27,
         "exhausted": false
       }
     },
     {
       "anchored": {
         "bytes": 109,
-        "checks": 17,
+        "checks": 23,
         "exhausted": false
       },
       "case": "E0382-12",
       "lines": {
-        "bytes": 241,
-        "checks": 175,
+        "bytes": 584,
+        "checks": 819,
         "exhausted": false
       },
       "original_bytes": 2154,
       "syntax": {
         "bytes": 109,
-        "checks": 24,
+        "checks": 30,
         "exhausted": false
       }
     }
@@ -248,8 +248,8 @@
   "split": "dev",
   "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "total_checks": {
-    "anchored": 127,
-    "lines": 1466,
-    "syntax": 202
+    "anchored": 152,
+    "lines": 4011,
+    "syntax": 237
   }
 }
