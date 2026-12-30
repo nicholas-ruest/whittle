@@ -42,8 +42,9 @@ test("a tampered import is refused and a good one can be undone", async ({ page 
   expect(await page.locator("#code").innerText()).toBe(code);
   await page.locator("#import").setInputFiles(file(good));
   await expect(page.locator(".code-chip")).toHaveText("E0599");
-  await page.getByRole("button", { name: "Undo import" }).click();
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(page.locator(".code-chip")).toHaveText("E0502");
+  await expect(page.locator("#import")).toBeFocused();
 });
 
 test("reload restores the file and step", async ({ page }) => {

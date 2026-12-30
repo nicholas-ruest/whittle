@@ -21,7 +21,7 @@
       <button type="button" id="open-own">Reduce your own</button>
       <label class="button" for="import">Import bundle</label>
       <input id="import" type="file" accept=".json,application/json" class="visually-hidden">
-      <button type="button" id="back" hidden>Undo import</button>
+      <button type="button" id="back" hidden>Undo</button>
     </div>
   </nav>
   <p id="notice" class="notice" role="status" aria-live="polite"></p>
@@ -77,7 +77,7 @@
     <button type="button" id="restore-sample" class="primary">Open the orchard example</button>
   </section>
   <footer>
-    <p>The examples are invented programs, reduced with a real compiler and replayed here. This page does not run rustc.</p>
+    <p>The examples are invented programs, reduced with a real compiler and replayed here. The hosted page cannot run rustc; reducing your own file needs the local server.</p>
     <p>MIT licence · © 2026 Nicholas Ruest</p>
   </footer>
   <script type="module" src="./src/main.ts"></script>

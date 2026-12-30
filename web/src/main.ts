@@ -205,7 +205,7 @@ function wire(): void {
     if (file) void importFile(file);
     input.value = "";
   });
-  $("back").addEventListener("click", () => { stopReplay(); space.undo(); notice("Import undone."); render(); $("import").focus(); });
+  $("back").addEventListener("click", () => { stopReplay(); space.undo(); notice("Previous reduction restored."); render(); $("import").focus(); });
   $("open-own").addEventListener("click", () => { $("own").hidden = false; $("source").focus(); });
   const closeOwn = (): void => { $("own").hidden = true; $("open-own").focus(); };
   $("close-own").addEventListener("click", closeOwn);
