@@ -19,7 +19,7 @@ test("sample opens reduced; step, replay and copy work", async ({ page, context 
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await open(page);
   await expect(page.locator(".code-chip")).toHaveText("E0502");
-  await expect(page.locator("#code .anchor").first()).toContainText("parent");
+  await expect(page.locator("#code .anchor").first()).toContainText("self.plant");
   await page.getByRole("button", { name: "Previous step" }).click();
   await expect(page.locator('#history [aria-current="step"]')).toBeVisible();
   await page.getByRole("button", { name: "Replay" }).click();
@@ -74,7 +74,7 @@ test("local server reduces a pasted file and refuses a dangerous one", async ({ 
 test("no automatic accessibility violations; keyboard reaches history", async ({ page }) => {
   await open(page);
   const result = await new AxeBuilder({ page }).analyze();
-  expect(result.violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(" ")}`)).toEqual([]);
+  expect(result.violations.map((v) => `${v.id}: ${v.nodes[0]?.failureSummary} ${v.nodes[0]?.html.slice(0, 200)}`)).toEqual([]);
   const first = page.locator("#history button").first();
   await first.focus();
   await page.keyboard.press("Enter");

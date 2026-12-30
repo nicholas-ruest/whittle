@@ -83,7 +83,7 @@ function show(next: number): void {
   const active = $("history").querySelector<HTMLElement>("[aria-current]");
   const list = $("history");
   if (active && list.scrollHeight > list.clientHeight) list.scrollTop = active.offsetTop - list.clientHeight / 2;
-  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-mode]")) b.setAttribute("aria-pressed", String(b.dataset["mode"] === mode));
+  for (const b of document.querySelectorAll<HTMLButtonElement>("button[data-mode]")) b.setAttribute("aria-pressed", String(b.dataset["mode"] === mode));
   space.save(step);
 }
 
@@ -188,7 +188,7 @@ function wire(): void {
     $("replay").textContent = "Pause";
     timer = window.setInterval(() => { show(step + 1); if (step >= last) stopReplay(); }, 700);
   });
-  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-mode]")) {
+  for (const b of document.querySelectorAll<HTMLButtonElement>("button[data-mode]")) {
     b.addEventListener("click", () => { mode = b.dataset["mode"] as Mode; show(step); });
   }
   $<HTMLInputElement>("import").addEventListener("change", (event) => {
