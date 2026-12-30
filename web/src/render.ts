@@ -30,18 +30,29 @@ function cell(row: Row | null, side: "before" | "after" | "both"): HTMLElement {
 export function renderCode(target: HTMLElement, rows: Row[], mode: Mode): void {
   target.dataset["mode"] = mode;
   if (mode === "split") {
-    const before = el("div", "pane");
-    const after = el("div", "pane");
-    before.append(el("h3", "", "Original"));
-    after.append(el("h3", "", "At this step"));
-    for (const row of rows) {
-      before.append(cell(row.mark === "added" ? null : row, "before"));
-      after.append(cell(row.mark === "removed" ? null : row, "after"));
-    }
-    target.replaceChildren(before, after);
+    // One grid row per source line keeps both sides aligned when lines wrap.
+    const head = el("div", "pair head");
+    head.append(el("h3", "", "Original"), el("h3", "", "At this step"));
+    const pairs = rows.map((row) => {
+      const pair = el("div", "pair");
+      pair.append(cell(row.mark === "added" ? null : row, "before"), cell(row.mark === "removed" ? null : row, "after"));
+      return pair;
+    });
+    target.replaceChildren(head, ...pairs);
     return;
   }
   const pane = el("div", "pane");
-  for (const row of rows) if (mode === "diff" || row.mark !== "removed") pane.append(cell(row, "both"));
+  for (const row of rows) {
+    if (mode === "diff") pane.append(cell(row, "before"));
+    else if (row.mark !== "removed") pane.append(cell(row, "after"));
+  }
   target.replaceChildren(pane);
+}
+
+/** Scrolls the code panel, not the page, so the preserved error is in view. */
+export function revealError(target: HTMLElement): void {
+  const line = target.querySelector<HTMLElement>(".line.anchor");
+  if (!line) return;
+  const offset = line.getBoundingClientRect().top - target.getBoundingClientRect().top + target.scrollTop;
+  target.scrollTop = offset - target.clientHeight / 2;
 }

@@ -1,6 +1,6 @@
 import "./style.css";
 import { load, refusalsFor, viewStep } from "./core";
-import { el, renderCode, type Mode } from "./render";
+import { el, renderCode, revealError, type Mode } from "./render";
 import { Workspace } from "./workspace";
 
 const SAMPLES = [
@@ -75,6 +75,7 @@ function show(next: number): void {
   step = Math.max(0, Math.min(next, steps.length - 1));
   const v = viewStep(current.bundle, step);
   renderCode($("code"), v.rows, mode);
+  revealError($("code"));
   const lines = steps[step]!.lines;
   $("code-title").textContent = step === 0 ? `Original, ${lines} lines` : `${steps[0]!.lines} lines down to ${lines}`;
   renderHistory();
@@ -83,6 +84,7 @@ function show(next: number): void {
   const active = $("history").querySelector<HTMLElement>("[aria-current]");
   const list = $("history");
   if (active && list.scrollHeight > list.clientHeight) list.scrollTop = active.offsetTop - list.clientHeight / 2;
+  if (active && list.scrollWidth > list.clientWidth) list.scrollLeft += active.getBoundingClientRect().left - list.getBoundingClientRect().left - list.clientWidth / 2;
   for (const b of document.querySelectorAll<HTMLButtonElement>("button[data-mode]")) b.setAttribute("aria-pressed", String(b.dataset["mode"] === mode));
   space.save(step);
 }
@@ -95,6 +97,7 @@ function render(at?: number): void {
   for (const b of $("samples").querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset["id"] === loaded?.id));
   if (!loaded) return;
   renderSignature();
+  $("workspace").hidden = false;
   show(at ?? loaded.summary.steps.length - 1);
 }
 
