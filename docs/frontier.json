@@ -1,0 +1,20 @@
+{
+ "source": "https://arxiv.org/abs/2612.45127",
+ "submitted": "2026-12-28",
+ "kind": "cross-domain adaptation of one idea (nominate suspects plus neighbours before expensive search)",
+ "paper_code_reviewed": false,
+ "replication": false,
+ "novelty_claim": false,
+ "searches": [
+  "web search 2026-12-29: program reduction / delta debugging December 2026 (none found)",
+  "arXiv API 2026-12-29: cs.SE/cs.PL submitted 12-22..12-29 reduction/minimisation terms, 8 results, none on program reduction"
+ ],
+ "closest_prior_art": [
+  "Noratrieb/cargo-minimize",
+  "langston-barrett/treereduce",
+  "C-Reduce",
+  "Perses (syntax-guided reduction)",
+  "program slicing from diagnostic locations"
+ ],
+ "evidence": "evidence/bench-gate.json"
+}

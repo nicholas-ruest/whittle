@@ -1,0 +1,31 @@
+{
+ "enterprise": [
+  {
+   "project": "rust-lang/rust (rustc_lexer)",
+   "organization": "rust-lang",
+   "repository": "https://github.com/rust-lang/rust",
+   "license": "MIT OR Apache-2.0",
+   "crate": "ra-ap-rustc_lexer",
+   "version": "0.185.0",
+   "revision": "crates.io 0.185.0; checksum pinned in Cargo.lock",
+   "role": "tokenises every program for unit splitting and intake screening",
+   "source": "crates/wh-lex/src/lib.rs",
+   "test": "unterminated_input_is_an_error",
+   "lost_without": "token boundaries that agree with the compiler"
+  },
+  {
+   "project": "bytecodealliance/cap-std",
+   "organization": "Bytecode Alliance",
+   "repository": "https://github.com/bytecodealliance/cap-std",
+   "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+   "crate": "cap-std",
+   "version": "4.0.3",
+   "revision": "b7acf8e8807fe3fab991884d2208b7e03d35a409",
+   "role": "confines the local server's file reads to the web root",
+   "source": "crates/wh-server/src/main.rs",
+   "test": "symlink_out_of_the_web_root_is_not_followed",
+   "lost_without": "symlink escape protection"
+  }
+ ],
+ "ruvnet": []
+}

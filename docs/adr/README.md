@@ -1,0 +1,29 @@
+# Architecture decisions
+
+- [ADR-0001](0001.md) Compile on the user's machine, not on a hosted service
+- [ADR-0002](0002.md) Rust owns every rule, TypeScript only presents
+- [ADR-0003](0003.md) Lex with rust-lang's lexer
+- [ADR-0004](0004.md) Split units heuristically instead of parsing fully
+- [ADR-0005](0005.md) Run the sysroot rustc with an empty environment
+- [ADR-0006](0006.md) Type-check a single library file
+- [ADR-0007](0007.md) Strict failure signature by default
+- [ADR-0008](0008.md) Refuse candidates that add errors
+- [ADR-0009](0009.md) Compile the original twice before reducing
+- [ADR-0010](0010.md) Maximise the applied edit set with delta debugging
+- [ADR-0011](0011.md) Order passes coarse to fine and iterate to a fixed point
+- [ADR-0012](0012.md) Try far-from-the-error items first
+- [ADR-0013](0013.md) Add a trace-guided nomination gate
+- [ADR-0014](0014.md) Hollow bodies with loop {}
+- [ADR-0015](0015.md) Bound compilations and disclose exhaustion
+- [ADR-0016](0016.md) Memoise verdicts by content hash
+- [ADR-0017](0017.md) Keep full source in a hash-chained trace
+- [ADR-0018](0018.md) Seal the whole bundle; do not call it a signature
+- [ADR-0019](0019.md) Recompile on import when a compiler is present
+- [ADR-0020](0020.md) Screen tokens rather than claim a sandbox
+- [ADR-0021](0021.md) Replace state atomically and quarantine damage
+- [ADR-0022](0022.md) Accept only loopback Host and JSON requests
+- [ADR-0023](0023.md) Serve assets through a cap-std directory
+- [ADR-0024](0024.md) Publish recorded reductions as the hosted demo
+- [ADR-0025](0025.md) Compute the line diff in Rust
+- [ADR-0026](0026.md) Unified wrapped diff on narrow screens
+- [ADR-0027](0027.md) Deploy only behind the qualification job

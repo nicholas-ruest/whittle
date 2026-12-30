@@ -1,0 +1,143 @@
+[
+ {
+  "name": "Intake",
+  "crates": [
+   "wh-source",
+   "wh-screen"
+  ],
+  "aggregate": "admitted source",
+  "invariant": "bounded size; no file or code loading",
+  "domain_event": null,
+  "port": null,
+  "anti_corruption": null,
+  "tested_in": "wh-screen"
+ },
+ {
+  "name": "Syntax",
+  "crates": [
+   "wh-lex",
+   "wh-tree"
+  ],
+  "aggregate": "unit list",
+  "invariant": "units never split a token",
+  "domain_event": null,
+  "port": null,
+  "anti_corruption": "rustc_lexer wrapper",
+  "tested_in": "wh-tree"
+ },
+ {
+  "name": "Diagnostics",
+  "crates": [
+   "wh-diag"
+  ],
+  "aggregate": "diagnostic",
+  "invariant": "noise lines ignored",
+  "domain_event": null,
+  "port": null,
+  "anti_corruption": "rustc JSON decoder",
+  "tested_in": "wh-diag"
+ },
+ {
+  "name": "Identity",
+  "crates": [
+   "wh-signature"
+  ],
+  "aggregate": "Signature",
+  "invariant": "same error, no added errors",
+  "domain_event": null,
+  "port": null,
+  "anti_corruption": null,
+  "tested_in": "wh-signature"
+ },
+ {
+  "name": "Transformation",
+  "crates": [
+   "wh-edit",
+   "wh-passes",
+   "wh-deps"
+  ],
+  "aggregate": "edit set",
+  "invariant": "no partial overlap",
+  "domain_event": null,
+  "port": null,
+  "anti_corruption": null,
+  "tested_in": "wh-edit"
+ },
+ {
+  "name": "Search",
+  "crates": [
+   "wh-ddmin",
+   "wh-strategy"
+  ],
+  "aggregate": "search run",
+  "invariant": "each accepted program is shorter",
+  "domain_event": null,
+  "port": "Judge",
+  "anti_corruption": null,
+  "tested_in": "wh-strategy"
+ },
+ {
+  "name": "Verification",
+  "crates": [
+   "wh-oracle",
+   "wh-cache",
+   "wh-rustc"
+  ],
+  "aggregate": "budgeted oracle",
+  "invariant": "hard check cap",
+  "domain_event": null,
+  "port": "Oracle",
+  "anti_corruption": "rustc process adapter",
+  "tested_in": "wh-oracle"
+ },
+ {
+  "name": "Evidence",
+  "crates": [
+   "wh-journal"
+  ],
+  "aggregate": "Journal",
+  "invariant": "chain intact, sizes decrease",
+  "domain_event": "Step accepted",
+  "port": null,
+  "anti_corruption": null,
+  "tested_in": "wh-journal"
+ },
+ {
+  "name": "Session",
+  "crates": [
+   "wh-engine",
+   "wh-api"
+  ],
+  "aggregate": "Reduction",
+  "invariant": "failed requests keep accepted state",
+  "domain_event": "Step accepted",
+  "port": "Oracle",
+  "anti_corruption": null,
+  "tested_in": "wh-api"
+ },
+ {
+  "name": "Publication",
+  "crates": [
+   "wh-bundle",
+   "wh-wasm"
+  ],
+  "aggregate": "Bundle",
+  "invariant": "seal and trace verify",
+  "domain_event": null,
+  "port": null,
+  "anti_corruption": null,
+  "tested_in": "wh-bundle"
+ },
+ {
+  "name": "Persistence",
+  "crates": [
+   "wh-store"
+  ],
+  "aggregate": "saved envelope",
+  "invariant": "atomic replace, versioned",
+  "domain_event": null,
+  "port": "Store",
+  "anti_corruption": null,
+  "tested_in": "wh-store"
+ }
+]

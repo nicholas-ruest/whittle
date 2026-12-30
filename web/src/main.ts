@@ -9,7 +9,7 @@ const SAMPLES = [
   { id: "tide-station", label: "Tide station" },
 ];
 const PASSES: Record<string, string> = {
-  original: "Starting file", comments: "Removed comments", items: "Removed items",
+  original: "Starting file", nominate: "Kept what the error points to", comments: "Removed comments", items: "Removed items",
   members: "Removed fields or arms", statements: "Removed statements",
   "hollow-bodies": "Emptied function bodies", lines: "Removed lines",
 };
