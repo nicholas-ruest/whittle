@@ -7,11 +7,11 @@
   "cases": 12,
   "median_bytes": {
     "anchored": 63,
-    "lines": 229,
+    "lines": 290,
     "syntax": 63
   },
   "primary": {
-    "anchored_smaller_than_lines_pct": 72.48908296943232,
+    "anchored_smaller_than_lines_pct": 78.27586206896552,
     "met": true,
     "threshold_pct": 25.0
   },
@@ -24,8 +24,8 @@
       },
       "case": "E0308-4",
       "lines": {
-        "bytes": 61,
-        "checks": 131,
+        "bytes": 530,
+        "checks": 93,
         "exhausted": false
       },
       "original_bytes": 737,
@@ -43,8 +43,8 @@
       },
       "case": "E0308-8",
       "lines": {
-        "bytes": 143,
-        "checks": 185,
+        "bytes": 61,
+        "checks": 512,
         "exhausted": false
       },
       "original_bytes": 1413,
@@ -62,8 +62,8 @@
       },
       "case": "E0308-12",
       "lines": {
-        "bytes": 61,
-        "checks": 184,
+        "bytes": 290,
+        "checks": 279,
         "exhausted": false
       },
       "original_bytes": 2097,
@@ -249,7 +249,7 @@
   "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "total_checks": {
     "anchored": 152,
-    "lines": 4011,
+    "lines": 4395,
     "syntax": 237
   }
 }
