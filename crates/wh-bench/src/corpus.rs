@@ -55,6 +55,36 @@ pub fn demos() -> [(&'static str, &'static str); 3] {
     ]
 }
 
+const CONNECTED: &[(&str, &str, &str)] = &[
+    ("E0507", "pub struct Parcel {\n    pub tag: String,\n}\n", "pub fn fault(p: &Parcel) -> String {\n    p.tag\n}\n"),
+    ("E0596", "", "pub fn fault() {\n    let seen = Vec::new();\n    seen.push(1u8);\n}\n"),
+    ("E0004", "pub enum Signal {\n    Red,\n    Amber,\n    Green,\n}\n", "pub fn fault(s: Signal) -> u8 {\n    match s {\n        Signal::Red => 0,\n        Signal::Green => 2,\n    }\n}\n"),
+    ("E0560", "pub struct Berth {\n    pub depth: u32,\n}\n", "pub fn fault() -> Berth {\n    Berth { depth: 4, width: 2 }\n}\n"),
+    ("E0614", "pub fn measure() -> u32 {\n    9\n}\n", "pub fn fault() -> u32 {\n    *measure()\n}\n"),
+    ("E0369", "pub struct Coin;\npub fn mint() -> Coin {\n    Coin\n}\n", "pub fn fault() {\n    let _ = mint() + mint();\n}\n"),
+];
+
+/// Held-out set for the gate experiment: each filler item refers to the one
+/// before it, so unrelated code arrives in connected chains.
+pub fn connected() -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for (t, (code, support, fault)) in CONNECTED.iter().enumerate() {
+        for n in [6usize, 11, 15, 20] {
+            let at = (t * 5 + n) % n;
+            let mut src = String::from(*support);
+            for i in 0..n {
+                if i == at {
+                    src.push_str(fault);
+                }
+                let prev = if i % 5 == 0 { "0".to_string() } else { format!("step{}()", i - 1) };
+                src.push_str(&format!("pub struct Gauge{i} {{\n    pub level: u64,\n}}\npub fn step{i}() -> u64 {{\n    let g = Gauge{i} {{ level: {i} }};\n    g.level + {prev}\n}}\n"));
+            }
+            out.push((format!("{code}-{n}"), src));
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -62,6 +92,7 @@ mod tests {
     fn splits_are_disjoint_and_sized() {
         let (dev, held) = (split("dev"), split("held-out"));
         assert_eq!((dev.len(), held.len()), (12, 24));
+        assert_eq!(connected().len(), 24);
         assert!(dev.iter().all(|(n, _)| !held.iter().any(|(m, _)| m[..5] == n[..5])));
     }
 }

@@ -15,6 +15,8 @@ pub enum Strategy {
     Syntax,
     /// Syntax passes ordered by distance from the diagnostic.
     Anchored,
+    /// One nomination gate on the diagnostic's neighbourhood, then `Anchored`.
+    Gated,
 }
 
 /// Port: `Some(spans)` means the candidate fails the same way, at `spans`.
@@ -57,6 +59,25 @@ impl Run<'_> {
         }
     }
 
+    /// Tries to drop everything outside the diagnostic's neighbourhood in one
+    /// compile, widening once. Refusal costs at most two compiles.
+    fn gate(&mut self, names: &[String]) {
+        for hops in [1, 2] {
+            let Ok(u) = units(&self.text) else { return };
+            let outside = wh_deps::outside_neighbourhood(&self.text, &u, &self.anchors, names, hops);
+            if outside.is_empty() {
+                return;
+            }
+            let edits: Vec<Edit> = outside.into_iter().map(Edit::delete).collect();
+            let Some(candidate) = apply(&self.text, &edits) else { return };
+            if let Some(anchors) = self.judge.judge("nominate", &candidate) {
+                self.text = candidate;
+                self.anchors = anchors;
+                return;
+            }
+        }
+    }
+
     fn lines(&mut self) {
         let mut at = 0;
         let edits = self
@@ -89,14 +110,17 @@ impl Run<'_> {
 
 /// Repeats rounds until one makes no progress. Terminates because every
 /// accepted candidate is strictly shorter.
-pub fn search(strategy: Strategy, text: &str, anchors: Vec<Span>, judge: &mut dyn Judge) -> String {
+pub fn search(strategy: Strategy, text: &str, anchors: Vec<Span>, names: &[String], judge: &mut dyn Judge) -> String {
     let mut run = Run { text: text.to_string(), anchors, judge };
+    if strategy == Strategy::Gated {
+        run.gate(names);
+    }
     loop {
         let before = run.text.len();
         match strategy {
             Strategy::Lines => run.lines(),
             Strategy::Syntax => run.syntax(false),
-            Strategy::Anchored => run.syntax(true),
+            Strategy::Anchored | Strategy::Gated => run.syntax(true),
         }
         if run.text.len() >= before {
             return run.text;
@@ -116,10 +140,10 @@ mod tests {
     #[test]
     fn every_strategy_shrinks_and_preserves() {
         let src = "// note\nfn a() {}\nfn b() {\n    keep();\n    other();\n}\n";
-        for s in [Strategy::Lines, Strategy::Syntax, Strategy::Anchored] {
-            let out = search(s, src, vec![], &mut Needs("keep()"));
+        for s in [Strategy::Lines, Strategy::Syntax, Strategy::Anchored, Strategy::Gated] {
+            let out = search(s, src, vec![], &[], &mut Needs("keep()"));
             assert!(out.contains("keep()") && out.len() < src.len(), "{s:?} {out}");
         }
-        assert!(!search(Strategy::Anchored, src, vec![], &mut Needs("keep()")).contains("other"));
+        assert!(!search(Strategy::Anchored, src, vec![], &[], &mut Needs("keep()")).contains("other"));
     }
 }

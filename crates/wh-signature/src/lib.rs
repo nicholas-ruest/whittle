@@ -75,7 +75,7 @@ mod tests {
     use super::*;
     use wh_source::Span;
     fn d(code: &str, msg: &str) -> Diagnostic {
-        Diagnostic { level: "error".into(), code: Some(code.into()), message: msg.into(), primary: Some(Span::new(0, 1)) }
+        Diagnostic { level: "error".into(), code: Some(code.into()), message: msg.into(), primary: Some(Span::new(0, 1)), related: vec![] }
     }
     #[test]
     fn strict_rejects_slippage_that_code_accepts() {

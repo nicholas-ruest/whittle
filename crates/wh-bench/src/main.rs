@@ -54,6 +54,30 @@ fn bench(t: &Toolchain, split: &str) -> Result<serde_json::Value, String> {
     }))
 }
 
+/// Second preregistered experiment: nomination gate against `Anchored`.
+fn gate(t: &Toolchain) -> Result<serde_json::Value, String> {
+    let cases = corpus::connected();
+    let (mut rows, mut checks, mut sizes) = (Vec::new(), [Vec::new(), Vec::new()], [Vec::new(), Vec::new()]);
+    for (name, src) in &cases {
+        let mut row = serde_json::json!({"case": name, "original_bytes": src.len()});
+        for (i, (arm, s)) in [("anchored", Strategy::Anchored), ("gated", Strategy::Gated)].iter().enumerate() {
+            let r = run(t, src, *s)?;
+            checks[i].push(r.checks);
+            sizes[i].push(r.reduced().len());
+            row[*arm] = serde_json::json!({"bytes": r.reduced().len(), "checks": r.checks, "exhausted": r.exhausted});
+        }
+        rows.push(row);
+    }
+    let [ca, cg] = checks.map(median);
+    let [sa, sg] = sizes.map(median);
+    let fewer = 100.0 * (1.0 - cg as f64 / ca as f64);
+    Ok(serde_json::json!({
+        "experiment": "nomination-gate", "toolchain": t.version, "cases": cases.len(),
+        "median_checks": {"anchored": ca, "gated": cg}, "median_bytes": {"anchored": sa, "gated": sg},
+        "fewer_checks_pct": fewer, "threshold_pct": 20.0, "met": fewer >= 20.0 && sg <= sa, "rows": rows,
+    }))
+}
+
 fn main() -> Result<(), String> {
     let t = Toolchain::discover().map_err(|e| e.to_string())?;
     let mut args = std::env::args().skip(1);
@@ -62,15 +86,17 @@ fn main() -> Result<(), String> {
     let write = |path: &str, v: &str| std::fs::write(path, v).map_err(|e| e.to_string());
     if command == "samples" {
         for (name, src) in corpus::demos() {
-            let r = run(&t, src, Strategy::Anchored)?;
+            let r = run(&t, src, Strategy::Gated)?;
             let b = wh_bundle::Bundle::new(&t.version, "2021", r);
             write(&format!("{out}/{name}.json"), &serde_json::to_string(&b).map_err(|e| e.to_string())?)?;
             println!("{name}: {} -> {} bytes, {} checks\n{}", b.reduction.original().len(), b.reduction.reduced().len(), b.reduction.checks, b.reduction.reduced());
         }
         return Ok(());
     }
-    let report = bench(&t, &command)?;
+    let report = if command == "gate" { gate(&t)? } else { bench(&t, &command)? };
     write(&out, &format!("{report:#}\n"))?;
-    println!("{:#}\n{:#}\n{:#}\n{:#}", report["median_bytes"], report["total_checks"], report["primary"], report["ablation"]);
+    let mut shown = report.clone();
+    shown.as_object_mut().map(|o| o.remove("rows"));
+    println!("{shown:#}");
     Ok(())
 }

@@ -58,6 +58,11 @@ impl Reduction {
     }
 }
 
+/// Source ranges the diagnostic points at, primary first.
+fn evidence(d: &wh_diag::Diagnostic) -> Vec<Span> {
+    d.primary.into_iter().chain(d.related.iter().copied()).collect()
+}
+
 struct Session<O> {
     oracle: Cached<Budgeted<O>>,
     signature: Signature,
@@ -73,7 +78,7 @@ impl<O: Oracle> Judge for Session<O> {
         match self.oracle.check(candidate) {
             Ok(d) => {
                 let found = self.signature.find(candidate, &d)?;
-                let anchors = found.primary.into_iter().collect();
+                let anchors = evidence(found);
                 self.journal.record(pass, self.oracle.inner().used(), candidate);
                 Some(anchors)
             }
@@ -94,11 +99,12 @@ pub fn reduce<O: Oracle>(source: &str, oracle: O, strategy: Strategy, strictness
     let first = budgeted.check(source).map_err(ReduceError::Oracle)?;
     let signature = Signature::capture(source, &first, strictness).ok_or(ReduceError::NoError)?;
     let second = budgeted.check(source).map_err(ReduceError::Oracle)?;
-    let anchors = signature.find(source, &second).ok_or(ReduceError::Unstable)?.primary.into_iter().collect();
+    let anchors = evidence(signature.find(source, &second).ok_or(ReduceError::Unstable)?);
     let mut journal = Journal::default();
     journal.record("original", budgeted.used(), source);
     let mut session = Session { oracle: Cached::new(budgeted), signature, journal, exhausted: false };
-    search(strategy, source, anchors, &mut session);
+    let names = session.signature.message.split('`').skip(1).step_by(2).map(str::to_string).collect::<Vec<_>>();
+    search(strategy, source, anchors, &names, &mut session);
     Ok(Reduction { checks: session.oracle.inner().used(), cache_hits: session.oracle.hits(), signature: session.signature, journal: session.journal, exhausted: session.exhausted })
 }
 
@@ -110,7 +116,7 @@ mod tests {
     struct Fake;
     impl Oracle for Fake {
         fn check(&mut self, s: &str) -> Result<Vec<Diagnostic>, OracleError> {
-            Ok(s.find("missing").map(|at| Diagnostic { level: "error".into(), code: Some("E0425".into()), message: "cannot find `missing`".into(), primary: Some(Span::new(at, at + 7)) }).into_iter().collect())
+            Ok(s.find("missing").map(|at| Diagnostic { level: "error".into(), code: Some("E0425".into()), message: "cannot find `missing`".into(), primary: Some(Span::new(at, at + 7)), related: vec![] }).into_iter().collect())
         }
     }
     const SRC: &str = "fn a() {}\nfn b() { missing; }\nfn c() {}\n";

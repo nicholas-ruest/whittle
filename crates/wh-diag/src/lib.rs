@@ -13,6 +13,9 @@ pub struct Diagnostic {
     pub message: String,
     /// Primary range.
     pub primary: Option<Span>,
+    /// Secondary ranges, including those on attached notes.
+    #[serde(default)]
+    pub related: Vec<Span>,
 }
 
 #[derive(Deserialize)]
@@ -32,6 +35,13 @@ struct Raw {
     code: Option<RawCode>,
     #[serde(default)]
     spans: Vec<RawSpan>,
+    #[serde(default)]
+    children: Vec<RawChild>,
+}
+#[derive(Deserialize)]
+struct RawChild {
+    #[serde(default)]
+    spans: Vec<RawSpan>,
 }
 
 /// One JSON object per line; anything else is ignored.
@@ -41,6 +51,7 @@ pub fn decode(stderr: &str) -> Vec<Diagnostic> {
         .filter_map(|l| serde_json::from_str::<Raw>(l).ok())
         .filter(|r| !(r.message.starts_with("aborting due to") || r.level == "failure-note"))
         .map(|r| Diagnostic {
+            related: r.spans.iter().filter(|s| !s.is_primary).chain(r.children.iter().flat_map(|c| &c.spans)).map(|s| Span::new(s.byte_start, s.byte_end)).collect(),
             primary: r.spans.iter().find(|s| s.is_primary).map(|s| Span::new(s.byte_start, s.byte_end)),
             level: r.level,
             code: r.code.map(|c| c.code),

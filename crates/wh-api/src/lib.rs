@@ -87,7 +87,7 @@ impl Service {
             return Err(format!("refused: {}", refused.join("; ")));
         }
         let budget = req.max_checks.unwrap_or(1500).min(MAX_CHECKS);
-        let r = reduce(&req.source, self.oracle(req.edition)?, Strategy::Anchored, req.strictness, budget).map_err(|e| e.to_string())?;
+        let r = reduce(&req.source, self.oracle(req.edition)?, Strategy::Gated, req.strictness, budget).map_err(|e| e.to_string())?;
         self.accept(Bundle::new(&self.toolchain.version, req.edition.as_str(), r))
     }
 

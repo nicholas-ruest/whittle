@@ -23,3 +23,17 @@ No comparison with C-Reduce, Perses, treereduce or cargo-minimize was run.
 **Amendment (after the development split, before held-out).** Demo outputs
 showed reductions adding new errors. The signature now refuses any error absent
 from the original, for every arm. Thresholds are unchanged.
+
+## Experiment 2: nomination gate (written before any run of its data)
+
+**Method.** Adaptation of trace-guided pruning (arXiv 2612.45127, submitted
+2026-12-28) from microservice logs to compiler diagnostics: diagnostic spans and
+quoted names nominate items; they and their dependency neighbours are kept and
+the rest are deleted in one compile before delta debugging. It is not a
+replication of that paper.
+
+**Baseline.** `Anchored` (the best arm of experiment 1).
+**Data.** `corpus::connected()`: six error codes used in neither earlier split,
+four sizes, 24 cases, with filler that forms reference chains.
+**Threshold.** Median compilations at least 20% fewer with median final size no
+larger. Run once; the method is not tuned afterwards on these cases.

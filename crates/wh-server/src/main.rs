@@ -1,7 +1,8 @@
 //! Loopback HTTP host. Binds 127.0.0.1 only and checks Host and Content-Type so
 //! other web origins cannot drive the compiler.
+use cap_std::{ambient_authority, fs::Dir};
 use std::io::Read;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::Arc;
 use tiny_http::{Header, Method, Request, Response, Server};
 use wh_api::{ReduceRequest, Service};
@@ -41,15 +42,22 @@ fn fail(r: Request, code: u16, message: &str) {
     json(r, code, &serde_json::json!({ "error": message }));
 }
 
-/// Maps a URL to a file under `root`, accepting only plain path segments.
-fn asset(root: &Path, url: &str) -> Option<PathBuf> {
+/// Maps a URL to a relative asset name, accepting only plain path segments.
+fn asset_name(url: &str) -> Option<&str> {
     let p = url.split('?').next()?.strip_prefix('/')?;
     let p = if p.is_empty() { "index.html" } else { p };
     let plain = p.split('/').all(|s| !s.is_empty() && !s.starts_with('.') && s.bytes().all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c)));
-    plain.then(|| root.join(p))
+    plain.then_some(p)
 }
 
-fn handle(svc: &Service, root: &Path, port: u16, mut r: Request) {
+/// Reads through a directory capability: even a symlink inside the web root
+/// cannot lead outside it.
+fn asset(root: &Dir, url: &str) -> Option<(String, Vec<u8>)> {
+    let name = asset_name(url)?;
+    root.read(name).ok().map(|bytes| (name.to_string(), bytes))
+}
+
+fn handle(svc: &Service, root: &Dir, port: u16, mut r: Request) {
     let host = header(&r, "Host");
     if host != format!("127.0.0.1:{port}") && host != format!("localhost:{port}") {
         return fail(r, 403, "unexpected Host header");
@@ -75,8 +83,8 @@ fn handle(svc: &Service, root: &Path, port: u16, mut r: Request) {
                 Err(e) => fail(r, 422, &e),
             }
         }
-        (Method::Get, _) => match asset(root, &url).and_then(|p| std::fs::read(&p).ok().map(|b| (p, b))) {
-            Some((p, b)) => reply(r, 200, content_type(&p.to_string_lossy()), b),
+        (Method::Get, _) => match asset(root, &url) {
+            Some((name, bytes)) => reply(r, 200, content_type(&name), bytes),
             None => fail(r, 404, "not found"),
         },
         _ => fail(r, 405, "method not allowed"),
@@ -86,7 +94,8 @@ fn handle(svc: &Service, root: &Path, port: u16, mut r: Request) {
 fn main() -> Result<(), String> {
     let env = |k: &str, d: &str| std::env::var(k).unwrap_or_else(|_| d.to_string());
     let port: u16 = env("WHITTLE_PORT", "4173").parse().map_err(|_| "WHITTLE_PORT must be a port number")?;
-    let root = PathBuf::from(env("WHITTLE_WEB", "web/dist"));
+    let web = env("WHITTLE_WEB", "web/dist");
+    let root = Arc::new(Dir::open_ambient_dir(&web, ambient_authority()).map_err(|e| format!("cannot open web root {web}: {e}; build the web app first"))?);
     let svc = Arc::new(Service::open(Path::new(&env("WHITTLE_STATE", ".whittle/workspace.json")))?);
     let server = Arc::new(Server::http(("127.0.0.1", port)).map_err(|e| e.to_string())?);
     println!("Whittle listening on http://127.0.0.1:{port} with {}", svc.toolchain());
@@ -112,11 +121,25 @@ mod tests {
     use super::*;
     #[test]
     fn traversal_and_dotfiles_are_refused() {
-        let root = Path::new("/srv");
-        assert_eq!(asset(root, "/"), Some(PathBuf::from("/srv/index.html")));
+        assert_eq!(asset_name("/"), Some("index.html"));
         for bad in ["/../etc/passwd", "/a/../../x", "/.env", "//etc/hosts", "/%2e%2e/x"] {
-            assert_eq!(asset(root, bad), None, "{bad}");
+            assert_eq!(asset_name(bad), None, "{bad}");
         }
         assert_eq!(content_type("a.wasm"), "application/wasm");
+    }
+    #[cfg(unix)]
+    #[test]
+    fn symlink_out_of_the_web_root_is_not_followed() {
+        let base = std::env::temp_dir().join(format!("wh-server-{}", std::process::id()));
+        std::fs::create_dir_all(base.join("web")).unwrap();
+        std::fs::write(base.join("secret"), "s").unwrap();
+        std::fs::write(base.join("web/index.html"), "ok").unwrap();
+        std::os::unix::fs::symlink("../secret", base.join("web/leak")).unwrap();
+        let dir = Dir::open_ambient_dir(base.join("web"), ambient_authority()).unwrap();
+        assert_eq!(asset(&dir, "/").unwrap().1, b"ok");
+        assert!(asset(&dir, "/leak").is_none());
+        // Without the capability the same link does read the outside file.
+        assert_eq!(std::fs::read(base.join("web/leak")).unwrap(), b"s");
+        std::fs::remove_dir_all(base).unwrap();
     }
 }

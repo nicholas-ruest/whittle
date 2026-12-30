@@ -1,5 +1,6 @@
-//! A small Rust lexer: it only needs delimiters, identifiers and the extents of
-//! literals and comments so that edits never split a token.
+//! Anti-corruption layer over rust-lang's own lexer (`rustc_lexer`, published
+//! as `ra-ap-rustc_lexer`), so token boundaries agree with the compiler's.
+use ra_ap_rustc_lexer::{tokenize, FrontmatterAllowed, LiteralKind, TokenKind};
 use wh_source::Span;
 
 /// Token class.
@@ -34,136 +35,45 @@ pub struct Token {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LexError(pub usize);
 
-fn ident_start(c: u8) -> bool {
-    c == b'_' || c.is_ascii_alphabetic() || c >= 0x80
-}
-fn ident_continue(c: u8) -> bool {
-    ident_start(c) || c.is_ascii_digit()
-}
-fn word_end(b: &[u8], mut i: usize) -> usize {
-    while i < b.len() && ident_continue(b[i]) {
-        i += 1;
-    }
-    i
-}
-
-fn quoted(b: &[u8], mut i: usize, q: u8) -> Result<usize, LexError> {
-    let start = i;
-    i += 1;
-    while i < b.len() {
-        if b[i] == b'\\' {
-            i += 2;
-        } else if b[i] == q {
-            return Ok(i + 1);
-        } else {
-            i += 1;
+fn class(kind: TokenKind, first: u8) -> Result<Option<Kind>, ()> {
+    use TokenKind as T;
+    let terminated = |ok: bool| if ok { Ok(()) } else { Err(()) };
+    Ok(Some(match kind {
+        T::Whitespace => return Ok(None),
+        T::LineComment { .. } => Kind::Comment,
+        T::BlockComment { terminated: t, .. } => {
+            terminated(t)?;
+            Kind::Comment
         }
-    }
-    Err(LexError(start))
-}
-
-fn raw_string(b: &[u8], i: usize) -> Option<Result<usize, LexError>> {
-    let hashes = b[i..].iter().take_while(|&&c| c == b'#').count();
-    let mut j = i + hashes;
-    if b.get(j) != Some(&b'"') {
-        return None;
-    }
-    j += 1;
-    while j < b.len() {
-        if b[j] == b'"' && b[j + 1..].iter().take_while(|&&c| c == b'#').count() >= hashes {
-            return Some(Ok(j + 1 + hashes));
-        }
-        j += 1;
-    }
-    Some(Err(LexError(i)))
-}
-
-fn block_comment(b: &[u8], mut i: usize) -> Result<usize, LexError> {
-    let start = i;
-    let mut depth = 0usize;
-    while i < b.len() {
-        match (b[i], b.get(i + 1)) {
-            (b'/', Some(b'*')) => {
-                depth += 1;
-                i += 2;
+        T::Ident | T::RawIdent | T::InvalidIdent | T::ForcedKeywordIdent => Kind::Ident,
+        T::Lifetime { .. } | T::RawLifetime => Kind::Lifetime,
+        T::Literal { kind, .. } => {
+            use LiteralKind as L;
+            match kind {
+                L::Char { terminated: t } | L::Byte { terminated: t } | L::Str { terminated: t } | L::ByteStr { terminated: t } | L::CStr { terminated: t } => terminated(t)?,
+                L::RawStr { n_hashes } | L::RawByteStr { n_hashes } | L::RawCStr { n_hashes } => terminated(n_hashes.is_some())?,
+                L::Int { .. } | L::Float { .. } => {}
             }
-            (b'*', Some(b'/')) => {
-                depth -= 1;
-                i += 2;
-                if depth == 0 {
-                    return Ok(i);
-                }
-            }
-            _ => i += 1,
+            Kind::Literal
         }
-    }
-    Err(LexError(start))
+        T::OpenParen | T::OpenBracket | T::OpenBrace => Kind::Open(first),
+        T::CloseParen | T::CloseBracket | T::CloseBrace => Kind::Close(first),
+        _ => Kind::Punct(first),
+    }))
 }
 
-/// Splits `text` into tokens, skipping whitespace.
+/// Splits `text` into tokens, skipping whitespace. Unterminated literals and
+/// comments are errors.
 pub fn lex(text: &str) -> Result<Vec<Token>, LexError> {
-    let b = text.as_bytes();
     let mut out = Vec::new();
-    let mut i = 0;
-    while i < b.len() {
-        let c = b[i];
-        let start = i;
-        let next = b.get(i + 1).copied();
-        let kind = if c.is_ascii_whitespace() {
-            i += 1;
-            continue;
-        } else if c == b'/' && next == Some(b'/') {
-            while i < b.len() && b[i] != b'\n' {
-                i += 1;
-            }
-            Kind::Comment
-        } else if c == b'/' && next == Some(b'*') {
-            i = block_comment(b, i)?;
-            Kind::Comment
-        } else if c == b'"' {
-            i = quoted(b, i, b'"')?;
-            Kind::Literal
-        } else if c == b'\'' {
-            // `'a` is a lifetime unless a quote closes it after one character.
-            let width = text[i + 1..].chars().next().map_or(0, char::len_utf8);
-            if next.is_some_and(ident_start) && b.get(i + 1 + width) != Some(&b'\'') {
-                i = word_end(b, i + 1);
-                Kind::Lifetime
-            } else {
-                i = quoted(b, i, b'\'')?;
-                Kind::Literal
-            }
-        } else if c.is_ascii_digit() {
-            while i < b.len() && (ident_continue(b[i]) || (b[i] == b'.' && b.get(i + 1).is_some_and(u8::is_ascii_digit))) {
-                i += 1;
-            }
-            Kind::Literal
-        } else if ident_start(c) {
-            i = word_end(b, i);
-            let word = &text[start..i];
-            if matches!(word, "r" | "br" | "cr") && matches!(b.get(i), Some(b'"' | b'#')) {
-                if let Some(end) = raw_string(b, i) {
-                    i = end?;
-                    Kind::Literal
-                } else {
-                    i = word_end(b, i + 1);
-                    Kind::Ident
-                }
-            } else if matches!(word, "b" | "c") && matches!(b.get(i), Some(b'"' | b'\'')) {
-                i = quoted(b, i, b[i])?;
-                Kind::Literal
-            } else {
-                Kind::Ident
-            }
-        } else {
-            i += 1;
-            match c {
-                b'(' | b'[' | b'{' => Kind::Open(c),
-                b')' | b']' | b'}' => Kind::Close(c),
-                _ => Kind::Punct(c),
-            }
-        };
-        out.push(Token { kind, span: Span::new(start, i) });
+    let mut start = 0;
+    for t in tokenize(text, FrontmatterAllowed::No) {
+        let end = start + t.len as usize;
+        let first = text.as_bytes().get(start).copied().unwrap_or_default();
+        if let Some(kind) = class(t.kind, first).map_err(|()| LexError(start))? {
+            out.push(Token { kind, span: Span::new(start, end) });
+        }
+        start = end;
     }
     Ok(out)
 }
