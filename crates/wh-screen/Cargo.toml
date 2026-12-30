@@ -1,0 +1,10 @@
+[package]
+name = "wh-screen"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Whittle: input admission policy"
+[lints]
+workspace = true
+[dependencies]
+wh-lex = { path = "../wh-lex", version = "0.1.0" }

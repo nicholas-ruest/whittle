@@ -1,0 +1,10 @@
+[package]
+name = "wh-oracle"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Whittle: compiler oracle port and budget"
+[lints]
+workspace = true
+[dependencies]
+wh-diag = { path = "../wh-diag", version = "0.1.0" }

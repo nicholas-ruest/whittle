@@ -1,0 +1,12 @@
+[package]
+name = "wh-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Whittle: loopback HTTP host"
+[lints]
+workspace = true
+[dependencies]
+serde_json.workspace = true
+wh-api = { path = "../wh-api", version = "0.1.0" }
+tiny_http = "0.12"

@@ -1,0 +1,12 @@
+[package]
+name = "wh-deps"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Whittle: diagnostic-anchored dependency distances"
+[lints]
+workspace = true
+[dependencies]
+wh-source = { path = "../wh-source", version = "0.1.0" }
+wh-lex = { path = "../wh-lex", version = "0.1.0" }
+wh-tree = { path = "../wh-tree", version = "0.1.0" }

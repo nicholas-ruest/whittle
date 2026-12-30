@@ -1,0 +1,12 @@
+[package]
+name = "wh-signature"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Whittle: failure identity"
+[lints]
+workspace = true
+[dependencies]
+serde.workspace = true
+wh-source = { path = "../wh-source", version = "0.1.0" }
+wh-diag = { path = "../wh-diag", version = "0.1.0" }

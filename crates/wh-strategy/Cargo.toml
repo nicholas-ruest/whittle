@@ -1,0 +1,16 @@
+[package]
+name = "wh-strategy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Whittle: search orders"
+[lints]
+workspace = true
+[dependencies]
+wh-source = { path = "../wh-source", version = "0.1.0" }
+wh-lex = { path = "../wh-lex", version = "0.1.0" }
+wh-tree = { path = "../wh-tree", version = "0.1.0" }
+wh-deps = { path = "../wh-deps", version = "0.1.0" }
+wh-edit = { path = "../wh-edit", version = "0.1.0" }
+wh-passes = { path = "../wh-passes", version = "0.1.0" }
+wh-ddmin = { path = "../wh-ddmin", version = "0.1.0" }

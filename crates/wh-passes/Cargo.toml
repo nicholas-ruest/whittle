@@ -1,0 +1,12 @@
+[package]
+name = "wh-passes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Whittle: candidate reductions"
+[lints]
+workspace = true
+[dependencies]
+wh-source = { path = "../wh-source", version = "0.1.0" }
+wh-tree = { path = "../wh-tree", version = "0.1.0" }
+wh-edit = { path = "../wh-edit", version = "0.1.0" }

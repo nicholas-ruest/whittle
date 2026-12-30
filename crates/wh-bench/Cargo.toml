@@ -1,0 +1,16 @@
+[package]
+name = "wh-bench"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Whittle: held-out ablation"
+[lints]
+workspace = true
+[dependencies]
+serde_json.workspace = true
+wh-source = { path = "../wh-source", version = "0.1.0" }
+wh-signature = { path = "../wh-signature", version = "0.1.0" }
+wh-oracle = { path = "../wh-oracle", version = "0.1.0" }
+wh-engine = { path = "../wh-engine", version = "0.1.0" }
+wh-strategy = { path = "../wh-strategy", version = "0.1.0" }
+wh-rustc = { path = "../wh-rustc", version = "0.1.0" }

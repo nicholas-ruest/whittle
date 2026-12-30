@@ -1,0 +1,9 @@
+[package]
+name = "wh-ddmin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Whittle: generic delta debugging"
+[lints]
+workspace = true
+[dependencies]

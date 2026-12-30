@@ -1,0 +1,12 @@
+[package]
+name = "wh-cache"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Whittle: content-addressed verdict memo"
+[lints]
+workspace = true
+[dependencies]
+wh-source = { path = "../wh-source", version = "0.1.0" }
+wh-diag = { path = "../wh-diag", version = "0.1.0" }
+wh-oracle = { path = "../wh-oracle", version = "0.1.0" }

@@ -1,0 +1,12 @@
+[package]
+name = "wh-diag"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Whittle: rustc JSON diagnostic decoding"
+[lints]
+workspace = true
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+wh-source = { path = "../wh-source", version = "0.1.0" }

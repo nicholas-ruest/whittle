@@ -1,0 +1,10 @@
+[package]
+name = "wh-edit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Whittle: non-overlapping source edits"
+[lints]
+workspace = true
+[dependencies]
+wh-source = { path = "../wh-source", version = "0.1.0" }

@@ -1,0 +1,17 @@
+[package]
+name = "wh-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Whittle: reduction session aggregate"
+[lints]
+workspace = true
+[dependencies]
+serde.workspace = true
+wh-source = { path = "../wh-source", version = "0.1.0" }
+wh-diag = { path = "../wh-diag", version = "0.1.0" }
+wh-signature = { path = "../wh-signature", version = "0.1.0" }
+wh-oracle = { path = "../wh-oracle", version = "0.1.0" }
+wh-cache = { path = "../wh-cache", version = "0.1.0" }
+wh-journal = { path = "../wh-journal", version = "0.1.0" }
+wh-strategy = { path = "../wh-strategy", version = "0.1.0" }
