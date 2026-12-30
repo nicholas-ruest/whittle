@@ -1,0 +1,354 @@
+{
+  "cases": 24,
+  "experiment": "nomination-gate",
+  "fewer_checks_pct": 79.62962962962963,
+  "median_bytes": {
+    "anchored": 99,
+    "gated": 99
+  },
+  "median_checks": {
+    "anchored": 54,
+    "gated": 11
+  },
+  "met": true,
+  "rows": [
+    {
+      "anchored": {
+        "bytes": 92,
+        "checks": 48,
+        "exhausted": false
+      },
+      "case": "E0507-6",
+      "gated": {
+        "bytes": 92,
+        "checks": 9,
+        "exhausted": false
+      },
+      "original_bytes": 818
+    },
+    {
+      "anchored": {
+        "bytes": 92,
+        "checks": 105,
+        "exhausted": false
+      },
+      "case": "E0507-11",
+      "gated": {
+        "bytes": 92,
+        "checks": 9,
+        "exhausted": false
+      },
+      "original_bytes": 1431
+    },
+    {
+      "anchored": {
+        "bytes": 92,
+        "checks": 99,
+        "exhausted": false
+      },
+      "case": "E0507-15",
+      "gated": {
+        "bytes": 92,
+        "checks": 9,
+        "exhausted": false
+      },
+      "original_bytes": 1943
+    },
+    {
+      "anchored": {
+        "bytes": 92,
+        "checks": 14,
+        "exhausted": false
+      },
+      "case": "E0507-20",
+      "gated": {
+        "bytes": 92,
+        "checks": 9,
+        "exhausted": false
+      },
+      "original_bytes": 2576
+    },
+    {
+      "anchored": {
+        "bytes": 66,
+        "checks": 18,
+        "exhausted": false
+      },
+      "case": "E0596-6",
+      "gated": {
+        "bytes": 66,
+        "checks": 8,
+        "exhausted": false
+      },
+      "original_bytes": 792
+    },
+    {
+      "anchored": {
+        "bytes": 66,
+        "checks": 21,
+        "exhausted": false
+      },
+      "case": "E0596-11",
+      "gated": {
+        "bytes": 66,
+        "checks": 8,
+        "exhausted": false
+      },
+      "original_bytes": 1405
+    },
+    {
+      "anchored": {
+        "bytes": 66,
+        "checks": 23,
+        "exhausted": false
+      },
+      "case": "E0596-15",
+      "gated": {
+        "bytes": 66,
+        "checks": 8,
+        "exhausted": false
+      },
+      "original_bytes": 1917
+    },
+    {
+      "anchored": {
+        "bytes": 66,
+        "checks": 9,
+        "exhausted": false
+      },
+      "case": "E0596-20",
+      "gated": {
+        "bytes": 66,
+        "checks": 8,
+        "exhausted": false
+      },
+      "original_bytes": 2550
+    },
+    {
+      "anchored": {
+        "bytes": 159,
+        "checks": 54,
+        "exhausted": false
+      },
+      "case": "E0004-6",
+      "gated": {
+        "bytes": 159,
+        "checks": 15,
+        "exhausted": false
+      },
+      "original_bytes": 885
+    },
+    {
+      "anchored": {
+        "bytes": 159,
+        "checks": 111,
+        "exhausted": false
+      },
+      "case": "E0004-11",
+      "gated": {
+        "bytes": 159,
+        "checks": 15,
+        "exhausted": false
+      },
+      "original_bytes": 1498
+    },
+    {
+      "anchored": {
+        "bytes": 159,
+        "checks": 105,
+        "exhausted": false
+      },
+      "case": "E0004-15",
+      "gated": {
+        "bytes": 159,
+        "checks": 15,
+        "exhausted": false
+      },
+      "original_bytes": 2010
+    },
+    {
+      "anchored": {
+        "bytes": 159,
+        "checks": 20,
+        "exhausted": false
+      },
+      "case": "E0004-20",
+      "gated": {
+        "bytes": 159,
+        "checks": 15,
+        "exhausted": false
+      },
+      "original_bytes": 2643
+    },
+    {
+      "anchored": {
+        "bytes": 102,
+        "checks": 49,
+        "exhausted": false
+      },
+      "case": "E0560-6",
+      "gated": {
+        "bytes": 102,
+        "checks": 10,
+        "exhausted": false
+      },
+      "original_bytes": 828
+    },
+    {
+      "anchored": {
+        "bytes": 102,
+        "checks": 106,
+        "exhausted": false
+      },
+      "case": "E0560-11",
+      "gated": {
+        "bytes": 102,
+        "checks": 10,
+        "exhausted": false
+      },
+      "original_bytes": 1441
+    },
+    {
+      "anchored": {
+        "bytes": 102,
+        "checks": 100,
+        "exhausted": false
+      },
+      "case": "E0560-15",
+      "gated": {
+        "bytes": 102,
+        "checks": 10,
+        "exhausted": false
+      },
+      "original_bytes": 1953
+    },
+    {
+      "anchored": {
+        "bytes": 102,
+        "checks": 15,
+        "exhausted": false
+      },
+      "case": "E0560-20",
+      "gated": {
+        "bytes": 102,
+        "checks": 10,
+        "exhausted": false
+      },
+      "original_bytes": 2586
+    },
+    {
+      "anchored": {
+        "bytes": 75,
+        "checks": 50,
+        "exhausted": false
+      },
+      "case": "E0614-6",
+      "gated": {
+        "bytes": 75,
+        "checks": 11,
+        "exhausted": false
+      },
+      "original_bytes": 801
+    },
+    {
+      "anchored": {
+        "bytes": 75,
+        "checks": 107,
+        "exhausted": false
+      },
+      "case": "E0614-11",
+      "gated": {
+        "bytes": 75,
+        "checks": 11,
+        "exhausted": false
+      },
+      "original_bytes": 1414
+    },
+    {
+      "anchored": {
+        "bytes": 75,
+        "checks": 101,
+        "exhausted": false
+      },
+      "case": "E0614-15",
+      "gated": {
+        "bytes": 75,
+        "checks": 11,
+        "exhausted": false
+      },
+      "original_bytes": 1926
+    },
+    {
+      "anchored": {
+        "bytes": 75,
+        "checks": 16,
+        "exhausted": false
+      },
+      "case": "E0614-20",
+      "gated": {
+        "bytes": 75,
+        "checks": 11,
+        "exhausted": false
+      },
+      "original_bytes": 2559
+    },
+    {
+      "anchored": {
+        "bytes": 99,
+        "checks": 61,
+        "exhausted": false
+      },
+      "case": "E0369-6",
+      "gated": {
+        "bytes": 99,
+        "checks": 17,
+        "exhausted": false
+      },
+      "original_bytes": 826
+    },
+    {
+      "anchored": {
+        "bytes": 99,
+        "checks": 119,
+        "exhausted": false
+      },
+      "case": "E0369-11",
+      "gated": {
+        "bytes": 99,
+        "checks": 17,
+        "exhausted": false
+      },
+      "original_bytes": 1439
+    },
+    {
+      "anchored": {
+        "bytes": 99,
+        "checks": 114,
+        "exhausted": false
+      },
+      "case": "E0369-15",
+      "gated": {
+        "bytes": 99,
+        "checks": 17,
+        "exhausted": false
+      },
+      "original_bytes": 1951
+    },
+    {
+      "anchored": {
+        "bytes": 99,
+        "checks": 50,
+        "exhausted": false
+      },
+      "case": "E0369-20",
+      "gated": {
+        "bytes": 99,
+        "checks": 34,
+        "exhausted": false
+      },
+      "original_bytes": 2584
+    }
+  ],
+  "threshold_pct": 20.0,
+  "toolchain": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+}
