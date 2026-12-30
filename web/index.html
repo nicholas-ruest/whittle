@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Shrink a failing Rust file while keeping the same compiler error.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; img-src 'self' data:">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 26 22 4l5 4-16 18z' fill='%238f3a12'/%3E%3C/svg%3E">
+  <title>Whittle · reduce a failing Rust file</title>
+</head>
+<body>
+  <a class="skip" href="#code">Skip to code</a>
+  <header class="top">
+    <p class="brand">Whittle</p>
+    <p class="tag">Shrink a failing Rust file. Keep the same error.</p>
+    <a class="repo" href="https://github.com/nicholas-ruest/whittle-dream-machine-20261229">Source</a>
+  </header>
+  <nav class="files" aria-label="Reductions">
+    <div id="samples" class="tabs"></div>
+    <div class="file-actions">
+      <button type="button" id="open-own">Reduce your own</button>
+      <label class="button" for="import">Import bundle</label>
+      <input id="import" type="file" accept=".json,application/json" class="visually-hidden">
+      <button type="button" id="back" hidden>Undo import</button>
+    </div>
+  </nav>
+  <p id="notice" class="notice" role="status" aria-live="polite"></p>
+
+  <section id="own" class="own" hidden aria-labelledby="own-title">
+    <h2 id="own-title">Reduce your own file</h2>
+    <p id="own-help"></p>
+    <label for="source">Single-file library crate, standard library only</label>
+    <textarea id="source" rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <ul id="refusals" class="refusals" aria-live="polite"></ul>
+    <div class="row">
+      <label>Edition <select id="edition"><option>2021</option><option>2024</option><option>2018</option></select></label>
+      <button type="button" id="run" class="primary">Reduce</button>
+      <button type="button" id="close-own">Close</button>
+    </div>
+  </section>
+
+  <main id="workspace">
+    <div class="signature" id="signature"></div>
+    <div class="columns">
+      <aside aria-labelledby="history-title">
+        <div class="history-head">
+          <h2 id="history-title">History</h2>
+          <button type="button" id="replay" class="primary">Replay</button>
+        </div>
+        <div class="stepper">
+          <button type="button" id="prev">Previous step</button>
+          <button type="button" id="next">Next step</button>
+        </div>
+        <ol id="history"></ol>
+      </aside>
+      <section class="code-panel" aria-labelledby="code-title">
+        <div class="code-head">
+          <h2 id="code-title"></h2>
+          <div class="segmented" role="group" aria-label="Code view">
+            <button type="button" data-mode="split">Before and after</button>
+            <button type="button" data-mode="diff">Changes</button>
+            <button type="button" data-mode="result">Result only</button>
+          </div>
+        </div>
+        <div id="code" class="code" tabindex="0" role="region" aria-label="Source code"></div>
+        <div class="export">
+          <button type="button" id="copy-issue" class="primary">Copy issue text</button>
+          <button type="button" id="copy-script">Copy repro script</button>
+          <button type="button" id="download">Download bundle</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <section id="empty" class="empty" hidden>
+    <h2>No reduction loaded</h2>
+    <p>Open an example to see what Whittle removes and what it keeps.</p>
+    <button type="button" id="restore-sample" class="primary">Open the orchard example</button>
+  </section>
+  <footer>
+    <p>The examples are invented programs, reduced with a real compiler and replayed here. This page does not run rustc.</p>
+    <p>MIT licence · © 2026 Nicholas Ruest</p>
+  </footer>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>
