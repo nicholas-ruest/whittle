@@ -61,7 +61,7 @@ Thresholds were written in [`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md) 
 | Ordered, second set | 99 B | 54 median | |
 | Ordered with the nomination gate, second set | 99 B | 11 median | ≥20% fewer: **met** |
 
-The gate adapts one idea from [arXiv 2612.45127](https://arxiv.org/abs/2612.45127) (28 December 2026, about microservice logs): nominate suspects, keep their neighbours, drop the rest before the expensive search. It is not a replication and no novelty is claimed. In the second set the faulty item rarely refers to the filler, which favours the gate. Real bug reports may gain much less.
+The gate adapts one idea from [arXiv 2612.45127](https://arxiv.org/abs/2612.45127) (28 December 2026, about microservice logs): nominate suspects, keep their neighbours, drop the rest before the expensive search. It is not a replication and no novelty is claimed. In the second set the faulty item **never** refers to the filler, so one bulk delete is correct by construction. That strongly favours the gate, and the result should not be read as an expected gain on real bug reports. Per-case figures are in `evidence/bench-gate.json`; one case gained far less (E0369-20: 50 to 34 compilations). The first set is six templates at four sizes, not 24 independent programs. The preregistration for experiment 2 was publicly committed (`280db7b`, 21:22) before its results were written (21:29). Experiments were re-run on the final source after review fixes, without changing method or thresholds.
 
 ## Architecture
 
@@ -82,7 +82,7 @@ graph LR
   B --> E
 ```
 
-21 production crates plus the `wh-bench` harness. [27 decisions](docs/adr/README.md) and the [context map](docs/CONTEXTS.md).
+21 production crates plus the `wh-bench` harness. Independent review judged `wh-passes`, `wh-cache` and `wh-edit` to be thin splits, so 18 count as substantive. [27 decisions](docs/adr/README.md) and the [context map](docs/CONTEXTS.md).
 
 ## Language inventory
 
@@ -102,6 +102,6 @@ Nothing is uploaded. The server listens on 127.0.0.1, checks the Host header and
 
 ## What is not met
 
-`python3 scripts/gates.py` is the authoritative list. In summary: 2 of 3 enterprise organisations, 0 of 3 Ruvnet projects, fewer than 10 bounded contexts that have real domain events, and no replicated same-week method with novelty evidence.
+`python3 scripts/gates.py` is the authoritative list. On the final source it reports 8 passed and 5 failed: 18 of 20 substantive crates, 1 of 10 bounded contexts with a real domain event, 2 of 3 enterprise organisations, 0 of 3 Ruvnet projects, and no replicated same-week method with novelty evidence.
 
 MIT © 2026 Nicholas Ruest
