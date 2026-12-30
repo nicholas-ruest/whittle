@@ -87,3 +87,15 @@ test("360px wide shows a wrapped diff without sideways scrolling", async ({ page
   await expect(page.locator('#code[data-mode="diff"] .line.anchor')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test("keyboard focus survives history steps and returns after closing the editor", async ({ page }) => {
+  await open(page);
+  await page.locator("#history button").nth(2).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator('#history [aria-current="step"]')).toBeFocused();
+  await page.getByRole("button", { name: "Reduce your own" }).click();
+  await expect(page.locator("#source")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#own")).toBeHidden();
+  await expect(page.locator("#open-own")).toBeFocused();
+});

@@ -65,7 +65,11 @@ function renderHistory(): void {
     li.append(button);
     return li;
   });
-  $("history").replaceChildren(...items);
+  const list = $("history");
+  // Rebuilding the list would otherwise drop keyboard focus onto the page.
+  const hadFocus = list.contains(document.activeElement);
+  list.replaceChildren(...items);
+  if (hadFocus) list.querySelector<HTMLElement>("[aria-current]")?.focus({ preventScroll: true });
 }
 
 function show(next: number): void {
@@ -158,6 +162,7 @@ async function runOwn(): Promise<void> {
     $("own").hidden = true;
     notice("Reduced. The same error is still there.");
     render();
+    $("code").focus();
   } catch (error) {
     notice(`${(error as Error).message}. ${space.current ? "Your current reduction is unchanged." : ""}`, "error");
   } finally {
@@ -200,9 +205,11 @@ function wire(): void {
     if (file) void importFile(file);
     input.value = "";
   });
-  $("back").addEventListener("click", () => { stopReplay(); space.undo(); notice("Import undone."); render(); });
+  $("back").addEventListener("click", () => { stopReplay(); space.undo(); notice("Import undone."); render(); $("import").focus(); });
   $("open-own").addEventListener("click", () => { $("own").hidden = false; $("source").focus(); });
-  $("close-own").addEventListener("click", () => { $("own").hidden = true; $("open-own").focus(); });
+  const closeOwn = (): void => { $("own").hidden = true; $("open-own").focus(); };
+  $("close-own").addEventListener("click", closeOwn);
+  $("own").addEventListener("keydown", (event) => { if (event.key === "Escape") closeOwn(); });
   $("source").addEventListener("input", () => void checkSource());
   $("run").addEventListener("click", () => void runOwn());
   $("restore-sample").addEventListener("click", () => void openSample(SAMPLES[0]!.id));
