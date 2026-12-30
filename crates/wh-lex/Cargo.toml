@@ -7,5 +7,5 @@ description = "Whittle: Rust lexer"
 [lints]
 workspace = true
 [dependencies]
-ra-ap-rustc_lexer = "=0.190.0"
+ra-ap-rustc_lexer = "=0.185.0"
 wh-source = { path = "../wh-source", version = "0.1.0" }
