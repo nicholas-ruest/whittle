@@ -107,7 +107,7 @@ impl Oracle for RustcOracle {
         let mut child = Command::new(&self.toolchain.binary)
             .args([
                 "--error-format=json",
-                "--emit=metadata",
+                "--emit=mir",
                 "--crate-type=lib",
                 "--crate-name=repro",
                 "--edition",
