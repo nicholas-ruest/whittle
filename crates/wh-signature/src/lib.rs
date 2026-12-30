@@ -26,6 +26,14 @@ pub struct Signature {
     pub anchor: String,
     /// Policy.
     pub strictness: Strictness,
+    /// Every distinct error of the original. A candidate that raises any
+    /// other error is refused, so reduction cannot add noise.
+    #[serde(default)]
+    pub allowed: Vec<String>,
+}
+
+fn key(d: &Diagnostic) -> String {
+    format!("{} {}", d.code.as_deref().unwrap_or("-"), normalise(&d.message))
 }
 
 fn normalise(m: &str) -> String {
@@ -40,11 +48,17 @@ fn anchor_of(source: &str, d: &Diagnostic) -> String {
 impl Signature {
     /// Captures the first error.
     pub fn capture(source: &str, diags: &[Diagnostic], strictness: Strictness) -> Option<Self> {
-        errors(diags).next().map(|d| Self { code: d.code.clone(), message: normalise(&d.message), anchor: anchor_of(source, d), strictness })
+        let mut allowed: Vec<String> = errors(diags).map(key).collect();
+        allowed.sort();
+        allowed.dedup();
+        errors(diags).next().map(|d| Self { code: d.code.clone(), message: normalise(&d.message), anchor: anchor_of(source, d), strictness, allowed })
     }
 
     /// The diagnostic satisfying this signature, if any.
     pub fn find<'d>(&self, source: &str, diags: &'d [Diagnostic]) -> Option<&'d Diagnostic> {
+        if !self.allowed.is_empty() && errors(diags).any(|d| !self.allowed.contains(&key(d))) {
+            return None;
+        }
         errors(diags).find(|d| {
             d.code == self.code
                 && match self.strictness {
@@ -69,8 +83,14 @@ mod tests {
         let slipped = [d("E0425", "cannot find value `z`")];
         let strict = Signature::capture("q", &orig, Strictness::Strict).unwrap();
         assert!(strict.find("z", &slipped).is_none());
-        let loose = Signature::capture("q", &orig, Strictness::Code).unwrap();
+        let mut loose = Signature::capture("q", &orig, Strictness::Code).unwrap();
+        loose.allowed.clear();
         assert!(loose.find("z", &slipped).is_some());
+    }
+    #[test]
+    fn errors_introduced_by_reduction_are_refused() {
+        let s = Signature::capture("q", &[d("E0425", "no `q`")], Strictness::Code).unwrap();
+        assert!(s.find("q", &[d("E0425", "no `q`"), d("E0308", "mismatched types")]).is_none());
     }
     #[test]
     fn positions_do_not_matter_and_warnings_never_match() {

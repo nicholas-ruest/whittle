@@ -86,7 +86,7 @@ mod tests {
     fn sample(src: &str) -> Bundle {
         let mut journal = Journal::default();
         journal.record("original", 2, src);
-        let signature = Signature { code: Some("E0001".into()), message: "m".into(), anchor: "a".into(), strictness: Strictness::Strict };
+        let signature = Signature { code: Some("E0001".into()), message: "m".into(), anchor: "a".into(), strictness: Strictness::Strict, allowed: vec![] };
         Bundle::new("rustc t", "2021", Reduction { signature, journal, checks: 2, cache_hits: 0, exhausted: false })
     }
     #[test]

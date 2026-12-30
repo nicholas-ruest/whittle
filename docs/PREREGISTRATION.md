@@ -19,3 +19,7 @@ than `Syntax`. Failing this means dependency ordering is not shown to help.
 
 **Non-claims.** Synthetic programs do not represent real compiler bug reports.
 No comparison with C-Reduce, Perses, treereduce or cargo-minimize was run.
+
+**Amendment (after the development split, before held-out).** Demo outputs
+showed reductions adding new errors. The signature now refuses any error absent
+from the original, for every arm. Thresholds are unchanged.

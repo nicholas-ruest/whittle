@@ -54,3 +54,14 @@ pub fn demos() -> [(&'static str, &'static str); 3] {
         ("tide-station", include_str!("../demos/tide.rs")),
     ]
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn splits_are_disjoint_and_sized() {
+        let (dev, held) = (split("dev"), split("held-out"));
+        assert_eq!((dev.len(), held.len()), (12, 24));
+        assert!(dev.iter().all(|(n, _)| !held.iter().any(|(m, _)| m[..5] == n[..5])));
+    }
+}
