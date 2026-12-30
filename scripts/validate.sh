@@ -12,7 +12,7 @@ if [ "${1:-all}" != "qualification" ]; then
   cargo build --locked --workspace --release
   RUSTDOCFLAGS="-D warnings" cargo doc --locked --workspace --no-deps
   cargo package --workspace --allow-dirty --no-verify
-  if grep -rnE '\bunsafe[[:space:]]*(\{|fn|impl|trait)' crates/*/src; then echo "unsafe code found"; exit 1; fi
+  if grep -rnE '\bunsafe[[:space:]]*(\{|fn|impl|trait)' crates/*/src | grep -vE ':[0-9]+:[[:space:]]*//'; then echo "unsafe code found"; exit 1; fi
   cargo audit
   ( cd web
     npm ci --no-fund
