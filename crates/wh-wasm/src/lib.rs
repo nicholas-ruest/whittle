@@ -168,8 +168,9 @@ mod tests {
             let mut j = Journal::default();
             j.record("original", 2, "fn a() {}\nfn b() {\n    bad(1);\n}\n");
             j.record("items", 3, "fn b() {\n    bad(1);\n}\n");
-            let json = serde_json::json!({"schema":1,"toolchain":"t","edition":"2021","reduction":{"signature":{"code":"E0425","message":"m","anchor":"bad","strictness":"strict"},"journal":j,"checks":3,"cache_hits":0,"exhausted":false}});
-            Bundle::parse(&json.to_string()).unwrap()
+            let reduction = serde_json::from_value(serde_json::json!({"signature":{"code":"E0425","message":"m","anchor":"bad","strictness":"strict"},"journal":j,"checks":3,"cache_hits":0,"exhausted":false})).unwrap();
+            let json = serde_json::to_string(&Bundle::new("t", "2021", reduction)).unwrap();
+            Bundle::parse(&json).unwrap()
         }
     }
     #[test]

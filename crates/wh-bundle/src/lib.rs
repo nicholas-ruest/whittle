@@ -17,12 +17,21 @@ pub struct Bundle {
     pub edition: String,
     /// Reduction and trace.
     pub reduction: Reduction,
+    /// SHA-256 over every other field. Detects edits; it is not a signature.
+    pub seal: String,
 }
 
 impl Bundle {
     /// Wraps a finished reduction.
     pub fn new(toolchain: &str, edition: &str, reduction: Reduction) -> Self {
-        Self { schema: 1, toolchain: toolchain.into(), edition: edition.into(), reduction }
+        let mut b = Self { schema: 1, toolchain: toolchain.into(), edition: edition.into(), reduction, seal: String::new() };
+        b.seal = b.digest();
+        b
+    }
+
+    fn digest(&self) -> String {
+        let body = serde_json::to_string(&(self.schema, &self.toolchain, &self.edition, &self.reduction)).unwrap_or_default();
+        wh_source::digest(&body)
     }
 
     /// Parses and checks internal consistency. It does not recompile.
@@ -38,6 +47,9 @@ impl Bundle {
             return Err("unknown edition".into());
         }
         b.reduction.journal.verify()?;
+        if b.seal != b.digest() {
+            return Err("bundle contents do not match their seal hash".into());
+        }
         for s in b.reduction.journal.steps() {
             wh_source::admit(&s.source).map_err(|e| e.to_string())?;
         }
@@ -95,6 +107,7 @@ mod tests {
         let j = serde_json::to_string(&b).unwrap();
         assert_eq!(Bundle::parse(&j).unwrap(), b);
         assert!(Bundle::parse(&j.replace("fn a()", "fn z()")).is_err());
+        assert!(Bundle::parse(&j.replace("E0001", "E0002")).unwrap_err().contains("seal"));
         assert!(Bundle::parse(&j.replace("\"schema\":1", "\"schema\":2")).is_err());
         assert!(Bundle::parse("{}").is_err());
     }

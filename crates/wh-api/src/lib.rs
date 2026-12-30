@@ -149,6 +149,8 @@ mod tests {
         assert!(s.import(&serde_json::to_string(&ok).unwrap()).is_ok());
         let mut forged = ok.clone();
         forged.reduction.signature.code = Some("E9999".into());
+        // Re-sealed, so only recompiling can expose it.
+        let forged = Bundle::new(&forged.toolchain, &forged.edition, forged.reduction);
         assert!(s.import(&serde_json::to_string(&forged).unwrap()).is_err());
         drop(s);
         assert_eq!(Service::open(&path).unwrap().state().accepted.unwrap(), ok);
